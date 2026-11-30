@@ -1,0 +1,33 @@
+{
+  "name": "busline-london",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "preview": "vite preview",
+    "data": "tsx scripts/fetch.ts && tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/fetch-timetables.ts && tsx scripts/fetch-rail.ts && tsx scripts/network.ts && tsx scripts/crs.ts && tsx scripts/operators.ts && tsx scripts/tnds.ts",
+    "data:fetch": "tsx scripts/fetch.ts",
+    "data:build": "tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/network.ts",
+    "test": "tsx --test scripts/*.test.ts",
+    "stress": "tsx scripts/stress.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.3",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10"
+  },
+  "dependencies": {
+    "lucide-react": "^0.460.0",
+    "maplibre-gl": "^4.7.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vaul": "^1.1.2",
+    "zustand": "^4.5.5"
+  }
+}

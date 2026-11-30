@@ -1,0 +1,227 @@
+
+routes: 675 (64 night, 67 school)
+stops: 19985  hubs: 10300  rail-linked hubs: 547
+majors: 120  (rail≥10 or any≥20; overrides +0 −0)
+colour check: min neighbour ΔE = 7.2 (target 12), worst pair: victoria / tottenham-court-road
+layout: min major separation 37.3 units (needs ≥ 37.3 for no overlap at Fit on a 390 px phone)
+colour pairs within 3 km: 528, under ΔE 12: 66
+white route numbers: min 4.53:1 (need 4.5)
+colour-blind (protan/deutan/tritan): min neighbour ΔE 4.1 (target 7), 77 pairs under
+
+central (39)
+  #297D0F   42  Charing Cross  · Tube · National Rail
+  #7D0D5B   36  Elephant & Castle  · Tube · National Rail
+  #8B57BE   33  Aldwych / Drury Lane
+  #A13B85   30  Tottenham Court Road  · Elizabeth line · Tube
+  #884360   28  Lambeth North  · Tube
+  #52226F   28  Oxford Circus  · Tube
+  #65223B   26  Holborn  · Tube
+  #8D1C5F   25  Marble Arch  · Tube
+  #9B5C87   24  Victoria  · Tube · National Rail
+  #2B4600   24  Hyde Park Corner  · Tube
+  #B84379   24  Monument  · Tube
+  #202D8F   22  Piccadilly Circus  · Tube
+  #00633F   21  Waterloo  · Tube · National Rail
+  #816500   21  Liverpool Street  · Elizabeth line · Tube · Overground · National Rail
+  #734700   20  City Thameslink  · National Rail
+  #A65F46   19  St Paul's  · Tube
+  #3C52B6   19  Westminster  · Tube
+  #492676   19  Angel  · Tube
+  #8D4446   18  Baker Street  · Tube
+  #24418D   17  London Bridge  · Tube · National Rail
+  #740033   17  Shoreditch High Street  · Overground
+  #2474CF   16  Aldgate East  · Tube
+  #890120   16  Warren Street  · Tube
+  #395E21   15  Knightsbridge  · Tube
+  #BD4D00   15  Vauxhall  · Tube · National Rail
+  #797A00   15  Edgware Road  · Tube
+  #4640A7   14  Euston Square  · Tube
+  #733EA4   14  Bank  · Tube · DLR
+  #79438F   13  Sloane Square  · Tube
+  #632A00   13  Kennington  · Tube
+  #3A248B   13  Notting Hill Gate  · Tube
+  #A52836   12  Old Street  · Tube · National Rail
+  #6E62CD   12  Marylebone  · Tube · National Rail
+  #465EC4   12  High Street Kensington  · Tube
+  #0A819D   11  Green Park  · Tube
+  #543772   10  Borough  · Tube
+  #6360A0   10  Mansion House  · Tube
+  #B2354A   10  South Kensington  · Tube
+  #6D3783   10  Goodge Street  · Tube
+
+east (16)
+  #54167C   28  Lewisham  · DLR · National Rail
+  #953C41   23  Romford  · Elizabeth line · Overground · National Rail
+  #1156C1   22  Stratford  · Elizabeth line · Tube · Overground · DLR · National Rail · International
+  #C73751   21  Woolwich  · Elizabeth line
+  #006FAA   21  Ilford  · Elizabeth line · National Rail
+  #8459C3   20  New Cross Gate  · Overground · National Rail
+  #6F1A11   13  Canning Town  · Tube · DLR
+  #0066C8   13  Plumstead  · National Rail
+  #AC1E00   12  Barking  · Tube · Overground · National Rail
+  #B75132   11  Surrey Quays  · Overground
+  #C04255   11  North Greenwich  · Tube · Cable car
+  #8B0008   11  Mile End  · Tube
+  #760023   10  Canada Water  · Tube · Overground
+  #7B2813   10  Beckton  · DLR
+  #AF535D   10  Bow Church  · DLR
+  #9C0031   10  Abbey Wood  · Elizabeth line · National Rail
+
+south-east (14)
+  #A16336   26  East Croydon  · National Rail · Tram
+  #00435B   24  West Croydon  · Overground · National Rail · Tram
+  #377DA2   24  Brixton  · Tube · National Rail
+  #4679A7   22  Bromley North  · National Rail
+  #68231B   22  Peckham Rye  · Overground · National Rail
+  #742E28   18  Streatham Hill  · National Rail
+  #602A25   18  Bromley South  · National Rail
+  #9E511E   18  Catford  · National Rail
+  #3D556D   16  Orpington  · National Rail
+  #6C4B17   13  Purley  · National Rail
+  #014069   12  Tulse Hill  · National Rail
+  #00697B   10  Queens Road Peckham  · Overground · National Rail
+  #7C504C   10  Stockwell  · Tube
+  #936D24   10  West Norwood  · National Rail
+
+south-west (12)
+  #5B72AF   24  Kingston  · National Rail
+  #4669DC   19  Streatham  · National Rail
+  #005C75   19  Clapham Junction  · Overground · National Rail
+  #3A74C5   17  Putney Bridge  · Tube
+  #005066   16  Tooting Broadway  · Tube
+  #225F9F   14  Sutton  · National Rail
+  #233971   14  Morden  · Tube
+  #172A99   12  Clapham Common  · Tube
+  #9E000B   11  Wandsworth Town  · National Rail
+  #3C5DCF   10  Wimbledon  · Tube · National Rail · Tram
+  #003980   10  Putney  · National Rail
+  #1F37A6   10  Surbiton  · National Rail
+
+north-west (8)
+  #1A4824   21  Harrow Bus Station
+  #707B43   18  Golders Green  · Tube
+  #176400   18  Edgware  · Tube
+  #1F490C   12  Cricklewood  · National Rail
+  #0C6F4D   11  Kilburn High Road  · Overground
+  #B33F99   11  Kilburn Park  · Tube
+  #004931   10  Hendon Central  · Tube
+  #26471A   10  Swiss Cottage  · Tube
+
+north (13)
+  #007CB7   21  Holloway / Nags Head
+  #256A63   19  Camden Town  · Tube
+  #003F9D   17  Finsbury Park  · Tube · National Rail
+  #4F66A3   17  Turnpike Lane  · Tube
+  #AF5A21   16  Wood Green  · Tube
+  #5C4215   16  Archway  · Tube
+  #800953   15  St Pancras International  · National Rail
+  #96684F   13  Mornington Crescent  · Tube
+  #606130   13  Enfield Town  · Overground
+  #4B4B00   12  Seven Sisters  · Tube · Overground · National Rail
+  #71462E   11  Edmonton Green  · Overground · National Rail
+  #845000   11  High Barnet  · Tube
+  #AD2D7C   10  Manor House  · Tube
+
+west (10)
+  #833C88   20  Hammersmith  · Tube
+  #1F533A   19  Ealing Broadway  · Elizabeth line · Tube · National Rail
+  #757A37   18  Shepherd's Bush  · Tube · Overground · National Rail
+  #1D5A70   16  Richmond  · Tube · Overground · National Rail
+  #177C52   14  Uxbridge  · Tube
+  #971B19   13  White City  · Tube
+  #416758   13  Wembley Central  · Tube · Overground · National Rail
+  #467C96   11  South Harrow  · Tube
+  #5A7E6C   11  Hayes & Harlington  · Elizabeth line · National Rail
+  #1D4252   10  Ravenscourt Park  · Tube
+
+north-east (8)
+  #542467   20  Walthamstow Bus Station
+  #7E3261   17  Hackney Central  · Overground
+  #547E74   13  Dalston Junction  · Overground
+  #700048   12  Gants Hill  · Tube
+  #631C50   12  Stamford Hill  · Overground · National Rail
+  #8A52CA   10  Stoke Newington  · Overground · National Rail
+  #B73D91   10  Leytonstone  · Tube
+  #520B88   10  Homerton  · Overground
+
+Colour changes (previous build → this build); ΔE = OKLab ×100 to closest neighbour within 3 km
+  Z1 #BB4271 → #A13B85   ΔE   7.2 →   7.0   Tottenham Court Road
+  Z1 #933861 → #884360   ΔE   8.5 →   7.9   Lambeth North
+     #AC1E00 → #54167C   ΔE  26.3 →  20.0   Lewisham
+  Z1 #56206B → #52226F   ΔE   8.5 →   8.0   Oxford Circus
+     #9F5022 → #A16336   ΔE  24.9 →  26.4   East Croydon
+  Z1 #812E63 → #8D1C5F   ΔE   7.4 →   7.9   Marble Arch
+     #12415E → #00435B   ΔE  24.9 →  26.4   West Croydon
+     #007EB0 → #5B72AF   ΔE  21.4 →  18.0   Kingston
+     #59798F → #1156C1   ΔE  17.7 →  26.7   Stratford
+  Z1 #12308F → #202D8F   ΔE   9.1 →   8.5   Piccadilly Circus
+     #602A25 → #68231B   ΔE  19.3 →  20.4   Peckham Rye
+     #215605 → #1A4824   ΔE  21.3 →  22.3   Harrow Bus Station
+     #8B40B1 → #006FAA   ΔE  18.7 →  27.4   Ilford
+  Z1 #6D6E00 → #816500   ΔE   9.3 →   8.8   Liverpool Street
+     #26541C → #007CB7   ΔE  15.0 →  13.1   Holloway / Nags Head
+     #455C13 → #833C88   ΔE  13.2 →  14.5   Hammersmith
+  Z1 #7B4200 → #734700   ΔE   7.6 →   7.4   City Thameslink
+     #7B47BF → #8459C3   ΔE  18.7 →  19.3   New Cross Gate
+     #700048 → #542467   ΔE  23.9 →  22.1   Walthamstow Bus Station
+     #8E4997 → #256A63   ΔE   9.2 →   9.3   Camden Town
+     #376DDC → #4669DC   ΔE  20.5 →  20.8   Streatham
+     #005636 → #1F533A   ΔE     — →     —   Ealing Broadway
+     #005A7E → #005C75   ΔE  13.3 →  13.9   Clapham Junction
+  Z1 #52187E → #492676   ΔE   9.8 →   8.7   Angel
+     #648027 → #707B43   ΔE  20.8 →  20.2   Golders Green
+     #3A7759 → #176400   ΔE     — →     —   Edgware
+  Z1 #A32749 → #8D4446   ΔE   8.1 →   7.8   Baker Street
+     #873616 → #602A25   ΔE  23.7 →  25.7   Bromley South
+     #097689 → #9E511E   ΔE  27.3 →  27.2   Catford
+     #4E8166 → #757A37   ΔE  12.3 →  18.8   Shepherd's Bush
+     #62359C → #003F9D   ΔE  12.6 →  13.7   Finsbury Park
+     #820054 → #7E3261   ΔE  15.1 →  14.5   Hackney Central
+     #9B4BBB → #4F66A3   ΔE  12.9 →  13.7   Turnpike Lane
+  Z1 #67222C → #740033   ΔE  11.0 →  12.8   Shoreditch High Street
+     #506EC6 → #3A74C5   ΔE  14.3 →  14.5   Putney Bridge
+     #005F61 → #1D5A70   ΔE     — →     —   Richmond
+     #7F6438 → #5C4215   ΔE  15.0 →  22.9   Archway
+     #826144 → #3D556D   ΔE     — →     —   Orpington
+     #3C4110 → #800953   ΔE   7.6 →   7.5   St Pancras International
+     #556797 → #225F9F   ΔE     — →     —   Sutton
+     #1F3A71 → #233971   ΔE  18.0 →  18.0   Morden
+     #007D51 → #177C52   ΔE     — →     —   Uxbridge
+     #95694C → #96684F   ΔE   8.1 →   9.3   Mornington Crescent
+  Z1 #674F8D → #79438F   ΔE   9.0 →   9.8   Sloane Square
+     #7B2432 → #6F1A11   ΔE  16.5 →  20.1   Canning Town
+     #552F86 → #0066C8   ΔE  25.3 →  30.7   Plumstead
+     #275582 → #6C4B17   ΔE     — →     —   Purley
+  Z1 #3C349A → #3A248B   ΔE  11.7 →  14.5   Notting Hill Gate
+     #126686 → #971B19   ΔE  12.3 →  15.4   White City
+     #BC3A83 → #547E74   ΔE  12.2 →  16.2   Dalston Junction
+     #446754 → #416758   ΔE     — →     —   Wembley Central
+     #641B4E → #700048   ΔE  18.7 →  27.4   Gants Hill
+  Z1 #901A57 → #A52836   ΔE  10.0 →   8.8   Old Street
+     #0D2C99 → #172A99   ΔE  13.3 →  13.9   Clapham Common
+     #514900 → #4B4B00   ΔE  18.7 →  17.5   Seven Sisters
+     #681053 → #631C50   ΔE  13.1 →  17.3   Stamford Hill
+     #004931 → #1F490C   ΔE  14.2 →  12.7   Cricklewood
+     #8B0008 → #AC1E00   ΔE  24.1 →  29.7   Barking
+     #004166 → #014069   ΔE  18.2 →  18.5   Tulse Hill
+  Z1 #5F0D6F → #465EC4   ΔE  10.5 →  12.2   High Street Kensington
+     #785715 → #845000   ΔE     — →     —   High Barnet
+     #C0453C → #C04255   ΔE  16.7 →  20.7   North Greenwich
+     #457271 → #5A7E6C   ΔE     — →     —   Hayes & Harlington
+     #A26239 → #9E000B   ΔE  22.6 →  26.0   Wandsworth Town
+     #894C06 → #0C6F4D   ΔE  12.6 →  12.7   Kilburn High Road
+     #3F6375 → #B33F99   ΔE  14.2 →  14.8   Kilburn Park
+     #6F1A11 → #8B0008   ΔE  20.7 →  16.7   Mile End
+     #831A17 → #7B2813   ΔE  16.8 →  17.8   Beckton
+     #8560AC → #8A52CA   ΔE  12.5 →  14.4   Stoke Newington
+     #C04255 → #AF535D   ΔE  16.5 →  16.7   Bow Church
+     #19434E → #1D4252   ΔE  12.8 →  15.4   Ravenscourt Park
+     #1A4824 → #004931   ΔE  20.8 →  21.0   Hendon Central
+     #276779 → #00697B   ΔE  18.7 →  19.1   Queens Road Peckham
+     #003D74 → #003980   ΔE  20.4 →  20.1   Putney
+     #A11D6C → #AD2D7C   ΔE  13.1 →  13.7   Manor House
+     #8459C3 → #B73D91   ΔE  23.9 →  22.1   Leytonstone
+     #B93004 → #9C0031   ΔE  26.5 →  31.2   Abbey Wood
+     #4F0E8A → #520B88   ΔE  15.1 →  14.5   Homerton
+  Z1 #63417B → #6D3783   ΔE   7.4 →   8.0   Goodge Street
+     #1E3385 → #1F37A6   ΔE  21.4 →  18.0   Surbiton
