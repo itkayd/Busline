@@ -47,10 +47,17 @@ export const PROVIDERS = {
   },
 } as const;
 export type Provider = keyof typeof PROVIDERS;
-const INK = { light: '#16201E', dark: '#E6EEEB' };
-const PAPER = { light: '#FFFFFF', dark: '#18201E' };
+const INK = { light: '#26302E', dark: '#DCE3E0' };
+const PAPER = { light: '#FBFAF7', dark: '#232A29' };
 /** Light edge around lines and markers on the dark map, so darker (readable) route colours still stand out. */
 const CASE = { light: '#FFFFFF', dark: '#C9D3CF' };
+
+/** Fade the whole bus network (and its dark-mode casing) behind a journey. */
+function fadeNetwork(m: MLMap) {
+  m.setPaintProperty('routes', 'line-opacity', 0.1);
+  m.setPaintProperty('routes-plain', 'line-opacity', 0.1);
+  if (m.getLayer('routes-case')) m.setPaintProperty('routes-case', 'line-opacity', 0.04);
+}
 
 type FC = GeoJSON.FeatureCollection;
 const fc = (features: GeoJSON.Feature[]): FC => ({ type: 'FeatureCollection', features });
@@ -148,7 +155,7 @@ export function LiveMap({ data, pos, nearby }: { data: Data; pos: LatLon | null;
         if (t === 'dark') {
           m.addLayer({ id: 'routes-case', type: 'line', source: 'routes', filter: ['==', ['get', 'm'], 1],
             layout: { 'line-cap': 'round', 'line-join': 'round' },
-            paint: { 'line-color': CASE.dark, 'line-opacity': 0.55, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 13, 3.4, 16, 5.5, 18, 7.5] } }, before);
+            paint: { 'line-color': CASE.dark, 'line-opacity': 0.4, 'line-width': ['interpolate', ['linear'], ['zoom'], 10, 2, 13, 3.4, 16, 5.5, 18, 7.5] } }, before);
         }
         m.addLayer({ id: 'routes', type: 'line', source: 'routes', filter: ['==', ['get', 'm'], 1],
           layout: { 'line-cap': 'round', 'line-join': 'round' },
@@ -287,7 +294,7 @@ export function LiveMap({ data, pos, nearby }: { data: Data; pos: LatLon | null;
       clearInterval(timer);
       for (const id of ['routes', 'routes-plain']) if (m.getLayer(id)) m.setPaintProperty(id, 'line-width', ROUTE_WIDTH);
       // a journey result may already be showing: keep the network faded behind it
-      if (useStore.getState().trip) { m.setPaintProperty('routes', 'line-opacity', 0.1); m.setPaintProperty('routes-plain', 'line-opacity', 0.1); }
+      if (useStore.getState().trip) fadeNetwork(m);
       else applySelection(m, useStore.getState().route);
     };
   }, [searching, layersReady]);
@@ -300,8 +307,7 @@ export function LiveMap({ data, pos, nearby }: { data: Data; pos: LatLon | null;
       ({ type: 'Feature', properties: { mode: l.mode, c: l.c }, geometry: { type: 'LineString', coordinates: l.path } }))));
     (m.getSource('trip-points') as GeoJSONSource | undefined)?.setData(fc((trip?.points ?? []).map((p) => pt(p.lon, p.lat, { kind: p.kind, c: p.c, label: p.label ?? '' }))));
     if (trip) {
-      m.setPaintProperty('routes', 'line-opacity', 0.1);
-      m.setPaintProperty('routes-plain', 'line-opacity', 0.1);
+      fadeNetwork(m);
       const b = new maplibregl.LngLatBounds();
       for (const l of trip.legs) for (const c of l.path) b.extend(c);
       if (!b.isEmpty()) m.fitBounds(b, { padding: { top: 90, bottom: 30, left: 30, right: 30 }, duration: 700, maxZoom: 15.5 });
@@ -388,6 +394,6 @@ function applySelection(m: MLMap, route: string | null) {
   m.setFilter('route-sel', ['==', ['get', 'r'], sel]);
   m.setFilter('route-sel-case', ['==', ['get', 'r'], sel]);
   m.setPaintProperty('routes', 'line-opacity', route ? 0.12 : 0.8);
-  if (m.getLayer('routes-case')) m.setPaintProperty('routes-case', 'line-opacity', route ? 0.06 : 0.55);
+  if (m.getLayer('routes-case')) m.setPaintProperty('routes-case', 'line-opacity', route ? 0.06 : 0.4);
   m.setPaintProperty('routes-plain', 'line-opacity', route ? 0.12 : 0.75);
 }

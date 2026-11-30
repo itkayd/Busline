@@ -9,17 +9,19 @@ interface Palette {
   path: string; roadLabel: string; placeLabel: string; poiLabel: string; halo: string; hospital: string; school: string;
 }
 
+// Day: warm paper to match the app (#F4F1EC); soft amber main roads.
 const DAY: Palette = {
-  land: '#F5F5F2', residential: '#F1F1EE', park: '#CDEBD3', wood: '#C3E5CA', water: '#A9D3F5', waterLabel: '#3F7AB5',
-  building: '#E8E8E6', minor: '#FFFFFF', minorCase: '#DCDCDA', secondary: '#FFFFFF', secondaryCase: '#D2D2CF',
-  primary: '#FDE6A0', primaryCase: '#EDC872', motorway: '#F9C85C', motorwayCase: '#DDA23A', rail: '#C9C9C6', path: '#FFFFFF',
-  roadLabel: '#5F6368', placeLabel: '#3C4043', poiLabel: '#6B6F73', halo: '#FFFFFF', hospital: '#F9E4E2', school: '#EFEDE6',
+  land: '#F4F1EC', residential: '#F0EDE7', park: '#D3E7D2', wood: '#CAE1C8', water: '#B3D4E8', waterLabel: '#3F6F94',
+  building: '#E7E3DC', minor: '#FDFCFA', minorCase: '#DDD8CF', secondary: '#FDFCFA', secondaryCase: '#D6D0C6',
+  primary: '#F5E4B5', primaryCase: '#E2CB8E', motorway: '#F0CE8C', motorwayCase: '#D3AF68', rail: '#CBC6BE', path: '#FDFCFA',
+  roadLabel: '#5F6A66', placeLabel: '#3B4542', poiLabel: '#66706C', halo: '#FBFAF7', hospital: '#F4E3DF', school: '#EEEAE1',
 };
+// Night: charcoal-green to match the app (#1B2120), not black or blue-grey; quiet roads.
 const NIGHT: Palette = {
-  land: '#242F3E', residential: '#26303F', park: '#263C3F', wood: '#25393B', water: '#17263C', waterLabel: '#5D7FA3',
-  building: '#2C3646', minor: '#38414E', minorCase: '#212A37', secondary: '#3F4958', secondaryCase: '#212A37',
-  primary: '#5C5646', primaryCase: '#1F2835', motorway: '#746855', motorwayCase: '#1F2835', rail: '#3A4452', path: '#3A4452',
-  roadLabel: '#9CA5B3', placeLabel: '#D2D6DC', poiLabel: '#8C96A3', halo: '#1B2330', hospital: '#2F3443', school: '#2A3342',
+  land: '#1E2524', residential: '#212827', park: '#223029', wood: '#212E28', water: '#18282D', waterLabel: '#7C9BA1',
+  building: '#272F2D', minor: '#2D3634', minorCase: '#1B2120', secondary: '#343E3B', secondaryCase: '#1B2120',
+  primary: '#45473B', primaryCase: '#1B2120', motorway: '#555140', motorwayCase: '#1B2120', rail: '#38423F', path: '#2F3836',
+  roadLabel: '#9AA5A1', placeLabel: '#CBD3D0', poiLabel: '#8D9894', halo: '#1B2120', hospital: '#2D2F2D', school: '#283030',
 };
 
 type Rule = [RegExp, (p: Palette) => Record<string, unknown>];

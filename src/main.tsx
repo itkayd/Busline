@@ -2,6 +2,7 @@ import { Component, StrictMode, useEffect, useMemo, useState, type ReactNode } f
 import { createRoot } from 'react-dom/client';
 import { Layers, Map as MapIcon, Monitor, Moon, Network, Sun } from 'lucide-react';
 import './styles/tokens.css';
+import './styles/calm.css';
 import { Map as SchematicMap } from './components/Map';
 import { Sheet } from './components/Sheet';
 import { loadData, type Data } from './lib/data';

@@ -19,8 +19,13 @@ Read this first. It describes what exists, how it works, the rules, and what's l
    - No broken buttons and no lag.
    - Accessible: colour-blind safe, WCAG AA contrast.
    - Good in light and dark mode, mobile first (check at 390 px).
-6. **Look:** distinctive Busline style.
-   - Teal accent `#0B6E69`, rounded cards, Lucide icons, Overpass font.
+6. **Look:** distinctive Busline style, calm since issues #1, #2 and #4.
+   - `src/styles/calm.css` (loaded after `tokens.css`) holds the palette.
+     - Light: warm paper `#F4F1EC`, accent `#3F716C`.
+     - Dark: charcoal-green `#1B2120`, accent `#8CC3BB`.
+   - Use `var(--on-accent)` for text on accent fills, never `#fff`.
+   - Rounded cards, Lucide icons, Overpass font (weights 400/600/700, headings 700).
+   - `scripts/theme.test.ts` checks contrast, and that the system dark setting matches the dark toggle.
    - Take ideas from Citymapper, but never copy its look.
 
 ## What the app is
@@ -104,6 +109,7 @@ Then poll the live site until the new JS bundle contains a string from your chan
     live/onboard.ts        live trip tracking (walk / wait / ride / get off / arrived)
     live/LiveMap.tsx       MapLibre map (Google-like OpenFreeMap style, OpenFreeMap, VersaTiles)
     styles/tokens.css      all styles; light/dark tokens
+    styles/calm.css        calm light/dark tokens, spacing, soft floating controls (overrides tokens.css)
 ```
 
 ## Feature status (all done and live)

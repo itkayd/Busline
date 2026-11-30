@@ -1,0 +1,76 @@
+/* Calm theme (issues #1, #2, #4): softer colours, more air, quieter controls.
+   Loaded after tokens.css and overrides it; tube and train colours (src/lib/lines.ts) stay official.
+   Contrast (WCAG AA, body text ≥ 4.5:1), checked on paper / surface / row:
+     light  ink 12.1 / 13.0 / 11.4   muted 5.0 / 5.4 / 4.7   accent 4.9 / 5.3 / 4.7   on-accent 5.5
+     dark   ink 12.5 / 11.2 / 10.1   muted 7.2 / 6.4 / 5.7   accent 8.3 / 7.4 / 6.7   on-accent 8.5 */
+
+/* ---------------------------------------------------------------- colour tokens */
+:root {
+  --paper: #F4F1EC; --surface: #FBFAF7; --row: #EFEBE4; --ink: #26302E; --muted: #5F6A66;
+  --rule: #E2DED6; --accent: #3F716C; --on-accent: #FFFFFF; --neutral: #9AA39F; --live: #8A5E17;
+  --grid: rgba(38, 48, 46, 0.035);
+  --shadow: 0 6px 24px rgba(38, 48, 46, 0.08);
+  --float: 0 1px 2px rgba(38, 48, 46, 0.06), 0 4px 14px rgba(38, 48, 46, 0.10);
+  --radius: 18px;
+}
+:root[data-theme="dark"] {
+  --paper: #1B2120; --surface: #232A29; --row: #2A3231; --ink: #DCE3E0; --muted: #A3AEAA;
+  --rule: #333C3A; --accent: #8CC3BB; --on-accent: #10201D; --neutral: #6F7B77; --live: #E3C07A;
+  --grid: rgba(220, 227, 224, 0.03);
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+  --float: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #1B2120; --surface: #232A29; --row: #2A3231; --ink: #DCE3E0; --muted: #A3AEAA;
+    --rule: #333C3A; --accent: #8CC3BB; --on-accent: #10201D; --neutral: #6F7B77; --live: #E3C07A;
+    --grid: rgba(220, 227, 224, 0.03);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+    --float: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.28);
+  }
+}
+
+/* ---------------------------------------------------------------- quieter type */
+body { font: 400 16px/1.5 Overpass, system-ui, sans-serif; }
+.nband-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.sheethead .h2 { font-weight: 700; }
+
+/* ---------------------------------------------------------------- more air */
+.nlist { gap: 12px; }
+.ncard { border-radius: var(--radius); padding: 8px 10px 10px; }
+.nrow { padding: 14px 16px; }
+.nsearch { height: 52px; border-radius: 16px; }
+.nsheet { box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.10); border-radius: 20px 20px 0 0; }
+
+/* ---------------------------------------------------------------- quieter floating controls:
+   no hard outline, a soft shadow instead (tap targets unchanged: 44–48 px) */
+.roundbtn, .modeswitch, .subtabs button, .mapbtns .iconbtn {
+  border-color: transparent;
+  box-shadow: var(--float);
+}
+.roundbtn:hover, .mapbtns .iconbtn:hover { border-color: transparent; background: var(--row); }
+.subtabs button[aria-selected="true"] { border-color: transparent; box-shadow: var(--float), inset 0 0 0 2px var(--accent); }
+.modeswitch button[aria-selected="true"] { color: var(--on-accent); }
+
+/* ---------------------------------------------------------------- slower live pulse */
+.liveicon .a1 { animation-duration: 2.4s; }
+.liveicon .a2 { animation-duration: 2.4s; animation-delay: .45s; }
+
+/* ---------------------------------------------------------------- dark mode states (#4) */
+/* bold official line colours glare on charcoal: take ~10% saturation off, dark mode only */
+:root[data-theme="dark"] :is(.badge, .nbadge, .cbadge) { filter: saturate(0.9); }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.badge, .nbadge, .cbadge) { filter: saturate(0.9); }
+}
+/* warning chips: a muted amber instead of the hot brown */
+:root[data-theme="dark"] .issuechip { background: #3A3220; color: #EBCB8B; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .issuechip { background: #3A3220; color: #EBCB8B; }
+}
+
+/* map credits: follow the theme instead of MapLibre's white box */
+:root .maplibregl-ctrl.maplibregl-ctrl-attrib,
+:root .maplibregl-ctrl-attrib.maplibregl-compact-show { background: color-mix(in srgb, var(--surface) 88%, transparent); color: var(--muted); }
+:root .maplibregl-ctrl-attrib a { color: var(--muted); }
+:root[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(0.86); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maplibregl-ctrl-attrib-button { filter: invert(0.86); } }
