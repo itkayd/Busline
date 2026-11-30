@@ -42,6 +42,7 @@ A mobile-first London journey app built to get people onto buses, trams and trai
 | `npm run stress` | 2,000 random journeys, multi-stop trips, arrive-by and GPS tracking. Last run: 0 failures, median 78 ms. |
 | `npm run data` | Full data rebuild from TfL: buses, timetables, trains, network, station codes, operators, TNDS |
 | `npm run data:build` | Rebuild from cached downloads (`scripts/.cache`, git-ignored) |
+| `npm run data:track` | Rebuild `track.json` (real track shapes) only. Needs raw.githubusercontent.com and tiles.openfreemap.org. |
 
 ### Deploying
 
@@ -77,6 +78,8 @@ Then poll the live site until the new JS bundle contains a string from your chan
                               (TfL Route/Sequence; timetables where TfL has them)
     network.ts             builds network.json (bus patterns + buildRail())
     crs.ts                 matches stations to CRS codes (source: github davwheat/uk-railway-stations)
+    track.ts               builds public/data/track.json: real track shape for every train/tram hop
+                           (see "Real track on the map" below)
     stress.ts, *.test.ts
   src/
     main.tsx               app shell, theme, layers menu, deep links (?route= ?place= ?go=lat,lon,name)
@@ -87,6 +90,8 @@ Then poll the live site until the new JS bundle contains a string from your chan
     lib/lines.ts           train/tram line catalogue: official TfL colours, readable ink, names, modes
     lib/data.ts            data loading, badgeStyle(), lineLabel(), colours
     lib/colour.ts          OKLab palette, colour-blind simulation, contrast
+    lib/track.ts           loadTrack() / railPath(): swaps train and tram leg paths onto real track
+    lib/polyline.ts        encoded polyline (precision 5) encode/decode
     live/NearbySheet.tsx   home sheet: search, shortcuts, All/Buses/Trains tabs, bus cards, trains, status
     live/stations.tsx      StationsNearby cards (platform chips, status, greyed cancelled) + LineStatusStrip
     live/journey.tsx       journey planner UI: options, legs, platforms, departure board, change steps,
@@ -178,7 +183,7 @@ Then poll the live site until the new JS bundle contains a string from your chan
 5. **Better estimated train times.**
    - Overground, Elizabeth line and National Rail times are estimated: about ±15%, and Mildmay runs about 10% fast.
    - Could fit `MOTION` per line from TfL ArrivalDepartures (scheduled times between stations), or use TNDS/ATOC data.
-6. **Map drawing for trains.** Train legs are straight lines between stations; TfL `Route/Sequence` `lineStrings` could give the real track.
+6. ~~**Map drawing for trains.**~~ Done; see "Real track on the map" below. Still open: bus legs are drawn stop to stop, and could reuse the road geometry already in `lines.json`.
 7. **Tube "not stopping" trains.** TfL's Tube feed doesn't flag trains that skip a station, so only Elizabeth line, Overground and National Rail show "Doesn't stop here".
 8. **Live trip underground.** GPS fails in tunnels. Could fall back to timetable-based progress between stations.
 9. **Nice to have:**
@@ -188,6 +193,17 @@ Then poll the live site until the new JS bundle contains a string from your chan
    - crowding
    - push notifications for disruption on saved trips
    - offline mode for the network file (about 2 MB)
+
+## Real track on the map
+
+Train and tram legs follow the real track. `scripts/track.ts` writes `public/data/track.json`, a map of `"<stopA>|<stopB>"` (ids sorted) → encoded polyline for every pair of consecutive stations in `network.json`. It's 951 hops, 79 KB, and only 1 is straight (the one-way Heathrow T4 loop).
+
+- **Source 1: TfL lines.** `oobrien/vis` `tfl_lines.json`, OpenStreetMap-derived (ODbL). It's cut into station-to-station pieces with NaPTAN ids, and covers Tube, DLR, Overground, Elizabeth line, trams and the Thameslink core. Pieces join only within the same line, so a path can't jump into another line's tunnel. Some pieces are stored end to start; they're turned round using our station positions.
+- **Source 2: everything else** (mostly National Rail). OpenFreeMap z14 vector tiles (`transportation` layer, rail/subway/light_rail/tram, no sidings or yards), about 1,270 tiles along the hops. They're clipped exactly at tile edges and snapped into a graph, then searched with A*. Trains never use `subway` track; the Tube may use `rail` track.
+- **Plausibility check:** a path is kept only if both ends are within 300 m of the stations and it is 0.5–1.6× the straight line (+500 m). Otherwise the app draws that hop straight. `scripts/track.test.ts` enforces the same rules, plus ≥ 97% coverage.
+- **On the app side,** `loadTrack()` runs with the planner (and in `warmPlanner()`), and `toUi()` in `journey.tsx` applies `railPath()` to legs with `m` set.
+- **TfL's own `lineStrings` won't work:** in `Route/Sequence` they just join the station points.
+- **Overpass is out:** overpass-api.de resets connections from cloud sandboxes.
 
 ## Gotchas
 
@@ -203,4 +219,6 @@ Then poll the live site until the new JS bundle contains a string from your chan
 - **Vaul bottom sheet:**
   - Scrollable lists need `data-vaul-no-drag`.
   - It uses `noBodyStyles` and `modal={false}`, so the map stays usable.
-- **Network:** in this sandbox some hosts are blocked (raildata, naptan.api.dft.gov.uk). `api.tfl.gov.uk` and `raw.githubusercontent.com` work.
+- **Network:** use the personal cloud environment "Busline". It allows api.tfl.gov.uk, tiles.openfreemap.org, tiles.versatiles.org and busline-london.vercel.app (plus package registries and raw.githubusercontent.com).
+  - Some hosts are blocked: raildata and naptan.api.dft.gov.uk. overpass-api.de is allowed but resets connections.
+  - Node's `fetch` needs `NODE_USE_ENV_PROXY=1` behind the sandbox proxy.

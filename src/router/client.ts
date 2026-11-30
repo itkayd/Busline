@@ -1,5 +1,6 @@
 // Main-thread side of the planner worker.
 import type { TourRequest, TourResponse } from './worker';
+import { loadTrack } from '../lib/track';
 
 let worker: Worker | null = null;
 let seq = 0;
@@ -14,7 +15,7 @@ function get() {
 }
 
 /** Start downloading the network in the background (call when the user starts searching). */
-export const warmPlanner = () => get().postMessage({ warm: true });
+export const warmPlanner = () => { get().postMessage({ warm: true }); void loadTrack(); };
 
 /** Plan start → stops → destination (two points = a simple journey). */
 export function planTrip(points: TourRequest['points'], dwell: number[], optimise: boolean, clock: number, day: number, arriveBy = false): Promise<TourResponse> {

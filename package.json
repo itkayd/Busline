@@ -7,17 +7,20 @@
     "dev": "vite",
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
-    "data": "tsx scripts/fetch.ts && tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/fetch-timetables.ts && tsx scripts/fetch-rail.ts && tsx scripts/network.ts && tsx scripts/crs.ts && tsx scripts/operators.ts && tsx scripts/tnds.ts",
+    "data": "tsx scripts/fetch.ts && tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/fetch-timetables.ts && tsx scripts/fetch-rail.ts && tsx scripts/network.ts && tsx scripts/track.ts && tsx scripts/crs.ts && tsx scripts/operators.ts && tsx scripts/tnds.ts",
     "data:fetch": "tsx scripts/fetch.ts",
-    "data:build": "tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/network.ts",
+    "data:build": "tsx scripts/build.ts && tsx scripts/geometry.ts && tsx scripts/network.ts && tsx scripts/track.ts",
+    "data:track": "tsx scripts/track.ts",
     "test": "tsx --test scripts/*.test.ts",
     "stress": "tsx scripts/stress.ts"
   },
   "devDependencies": {
+    "@mapbox/vector-tile": "^1.3.1",
     "@types/node": "^22.9.0",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
+    "pbf": "^3.3.0",
     "tsx": "^4.19.2",
     "typescript": "^5.6.3",
     "vite": "^5.4.10"

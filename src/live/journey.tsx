@@ -12,6 +12,7 @@ import { DAY_NAMES, countdown, nextOccurrence, londonClockAt, londonDate, london
 import { enableReminders } from './reminders';
 import { useOperator } from './screens';
 import { pathKm, pushRecent, recordTrip } from './favs';
+import { loadTrack, railPath } from '../lib/track';
 
 function OperatorLine({ line }: { line: string | null }) {
   const op = useOperator(line);
@@ -57,7 +58,7 @@ function toUi(plan: Plan, st: { id: string[]; name: string[]; letter: string[]; 
       mode: 'bus', minutes: Math.max(1, Math.round(l.ride / 60)), dep: new Date(now + (l.start + l.entry + l.wait) * 1000), line: l.route, towards: l.towards,
       m: l.m, dir: l.dir, entryMin: Math.round(l.entry / 60), ahead: l.ahead,
       from: stop(l.board, { name: '', lat: 0, lon: 0 }), to: stop(l.alight, { name: '', lat: 0, lon: 0 }), stops: l.stops.length - 1,
-      path: l.stops.map((s) => [st.lon[s], st.lat[s]] as [number, number]), waitMin: Math.round(l.wait / 60), everyMin: Math.round(l.headway / 60), metres: 0,
+      path: ((pts: [number, number][]) => (l.m ? railPath(l.stops.map((s) => st.id[s]), pts) : pts))(l.stops.map((s) => [st.lon[s], st.lat[s]])), waitMin: Math.round(l.wait / 60), everyMin: Math.round(l.headway / 60), metres: 0,
     };
   });
   return { minutes: Math.round(plan.seconds / 60), start: new Date(now), arrive: new Date(now + plan.seconds * 1000), rides: plan.rides, walkMetres: Math.round(plan.walkMetres), legs };
@@ -670,8 +671,8 @@ export function JourneyScreen({ data, pos, to: initialTo, plan }: { data: Data; 
     const t0 = Date.now();
     const at = when.mode === 'now' ? Date.now() : londonEpoch(when.date, when.time);
     const { clock, day } = londonClockAt(at);
-    planTrip(pts, points.map((p) => p.stay * 60), optimise, clock, day, when.mode === 'arrive')
-      .then(async (res) => {
+    Promise.all([planTrip(pts, points.map((p) => p.stay * 60), optimise, clock, day, when.mode === 'arrive'), loadTrack()])
+      .then(async ([res]) => {
         await new Promise((r) => setTimeout(r, Math.max(0, MIN_SEARCH_MS - (Date.now() - t0))));
         if (!live) return;
         if (res.error || !res.tour || !res.stops) throw new Error(res.error ?? 'no result');
