@@ -1,7 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, Bus, CircleAlert, CircleCheck, MapPin, Navigation, Repeat2, Share2, Star } from 'lucide-react';
-import { NEUTRAL } from '../lib/colour';
-import { colourAt, routeSort, type Data, type Route } from '../lib/data';
+import { colourAt, routeSort, tone, type Data, type Route } from '../lib/data';
+import { TrainsHere } from './stations';
+import { BUS_NEUTRAL, busLine, isBusDark } from '../lib/busPalette';
+/** Thin route lines in the sheets: the deeper map tone, so pale colours still show. */
+const rail = (c: string) => busLine(c, isBusDark());
 import { modeLabels } from '../lib/modes';
 import { useStore } from '../store/store';
 import { useArrivals, useNearby } from './api';
@@ -45,10 +48,10 @@ function Badge({ route, hub, data, onClick }: { route: Route | undefined; hub: s
   if (!route) return null;
   const c = colourAt(route, hub, data.hubs);
   const El = onClick ? 'button' : 'span';
-  return <El className="cbadge" style={{ background: c }} onClick={onClick} aria-label={onClick ? `Route ${route.id}` : undefined}>{route.id}</El>;
+  return <El className="cbadge" style={{ background: tone(c) }} onClick={onClick} aria-label={onClick ? `Route ${route.id}` : undefined}>{route.id}</El>;
 }
 
-function Header({ children, onBack, actions }: { children: React.ReactNode; onBack: () => void; actions?: React.ReactNode }) {
+export function Header({ children, onBack, actions }: { children: React.ReactNode; onBack: () => void; actions?: React.ReactNode }) {
   return (
     <div className="shead">
       <button className="iconbtn ghost" aria-label="Back" onClick={onBack}><ArrowLeft size={22} /></button>
@@ -98,7 +101,7 @@ export function RouteScreen({ data, stopHub, id, dir, focusHub }: { data: Data; 
     return d.stops.map(([naptan, name, letter, lat, lon]) => {
       const hubId = stopHub.get(naptan) ?? '';
       const hub = data.hubs.get(hubId);
-      const colour = hubId ? colourAt(route, hubId, data.hubs) : NEUTRAL;
+      const colour = hubId ? colourAt(route, hubId, data.hubs) : BUS_NEUTRAL;
       const first = hubId !== prevHub;
       prevHub = hubId;
       const connections = !first || !hub ? [] : hub.routes
@@ -144,7 +147,7 @@ export function RouteScreen({ data, stopHub, id, dir, focusHub }: { data: Data; 
   useEffect(() => { if (focusHub && rows.length) setTimeout(() => scrollTo(focusHub), 150); }, [focusHub, rows.length]);
 
   if (!route) return <Header onBack={back}><b>Route {id} not found</b></Header>;
-  const head = rows[0]?.colour ?? NEUTRAL;
+  const head = tone(rows[0]?.colour ?? BUS_NEUTRAL);
   return (
     <>
       <Header onBack={back} actions={<HeadActions starred={favs.routes.includes(id)} onStar={() => toggleRoute(id)} starLabel={`Star route ${id}`} shareTitle={`Route ${id}: ${route.a} ↔ ${route.b}`} shareParams={{ route: id }} />}>
@@ -183,7 +186,7 @@ export function RouteScreen({ data, stopHub, id, dir, focusHub }: { data: Data; 
             <div className="ichips">
               {interchanges.map((r) => (
                 <button key={r.naptan} className="ichip" onClick={() => scrollTo(r.hubId)}>
-                  <i style={{ background: r.colour }} />{r.hub?.name ?? r.name}<small>{r.connections.length} routes</small>
+                  <i style={{ background: tone(r.colour) }} />{r.hub?.name ?? r.name}<small>{r.connections.length} routes</small>
                 </button>
               ))}
             </div>
@@ -196,7 +199,7 @@ export function RouteScreen({ data, stopHub, id, dir, focusHub }: { data: Data; 
             const buses = busAt.get(r.naptan) ?? [];
             const shown = r.connections.slice(0, 8);
             return (
-              <li key={r.naptan + i} data-hub={r.hubId} className={`tl${r.major ? ' major' : ''}${i === 0 ? ' first' : ''}${i === rows.length - 1 ? ' last' : ''}${i === here ? ' here' : ''}`} style={{ ['--c' as string]: r.colour }}>
+              <li key={r.naptan + i} data-hub={r.hubId} className={`tl${r.major ? ' major' : ''}${i === 0 ? ' first' : ''}${i === rows.length - 1 ? ' last' : ''}${i === here ? ' here' : ''}`} style={{ ['--c' as string]: rail(r.colour) }}>
                 <span className="tl-rail" aria-hidden="true"><span className="tl-dot" /></span>
                 <div className="tl-body">
                   {buses.length > 0 && (
@@ -262,7 +265,7 @@ export function PlaceScreen({ data, stopHub, hub, stop }: { data: Data; stopHub:
   return (
     <>
       <Header onBack={back} actions={<HeadActions starred={favs.stops.some((x) => x.hub === hub)} onStar={() => toggleStop({ hub, name: h.name })} starLabel={`Star ${h.name}`} shareTitle={`${h.name}: live bus times`} shareParams={{ place: hub }} />}>
-        <span className={`disc${h.major ? '' : ' minor'}`} style={{ background: h.colour }} />
+        <span className={`disc${h.major ? '' : ' minor'}`} style={{ background: h.colour && tone(h.colour) }} />
         <span className="shead-text">
           <b>{h.name}</b>
           <small>{routes.length} route{routes.length === 1 ? '' : 's'}{h.rail?.length ? <><span className="dot" />{modeLabels(h.rail).join(', ')}</> : ''}</small>
@@ -272,7 +275,8 @@ export function PlaceScreen({ data, stopHub, hub, stop }: { data: Data; stopHub:
         <button className="directions" onClick={() => openJourney({ name: h.name, lat: h.lat, lon: h.lon })}>
           <Navigation size={18} aria-hidden="true" /> Directions to {h.name}
         </button>
-        <h4 className="sec">Live departures</h4>
+        {h.rail?.length ? <TrainsHere at={pos} /> : null}
+        <h4 className="sec">{h.rail?.length ? 'Buses here' : 'Live departures'}</h4>
         {!stops && <p className="empty">Loading live times…</p>}
         {stops && !cards.length && <p className="empty">No live departures right now.</p>}
         {cards.map((c) => <CardView key={c.line} card={c} />)}
@@ -318,8 +322,8 @@ export function VehicleScreen({ data, stopHub, id, line }: { data: Data; stopHub
     return () => { on = false; clearInterval(t); };
   }, [id]);
   const route = data.routes.get(line);
-  const colour = (hub: string) => (route && hub ? colourAt(route, hub, data.hubs) : NEUTRAL);
-  const head = v?.stops[0] ? colour(stopHub.get(v.stops[0].stop) ?? '') : NEUTRAL;
+  const colour = (hub: string) => (route && hub ? colourAt(route, hub, data.hubs) : BUS_NEUTRAL);
+  const head = tone(v?.stops[0] ? colour(stopHub.get(v.stops[0].stop) ?? '') : BUS_NEUTRAL);
   // map: bus at its next stop, upcoming stops as markers
   const [pos, setPos] = useState<Map<string, { lat: number; lon: number }>>(new Map());
   useEffect(() => { loadStopsDb().then(({ byId }) => setPos(new Map([...byId].map(([k, x]) => [k, { lat: x.lat, lon: x.lon }])))); }, []);
@@ -363,7 +367,7 @@ export function VehicleScreen({ data, stopHub, id, line }: { data: Data; stopHub
             const hubId = stopHub.get(s.stop) ?? '';
             const hub = data.hubs.get(hubId);
             return (
-              <li key={s.stop} className={`tl${hub?.major ? ' major' : ''}${i === 0 ? ' first here' : ''}${i === v.stops.length - 1 ? ' last' : ''}`} style={{ ['--c' as string]: colour(hubId) }}>
+              <li key={s.stop} className={`tl${hub?.major ? ' major' : ''}${i === 0 ? ' first here' : ''}${i === v.stops.length - 1 ? ' last' : ''}`} style={{ ['--c' as string]: rail(colour(hubId)) }}>
                 <span className="tl-rail" aria-hidden="true"><span className="tl-dot" /></span>
                 <div className="tl-body row-eta">
                   <button className="tl-name" onClick={() => hubId && openPlace(hubId, pos.get(s.stop) ? { id: s.stop, ...pos.get(s.stop)! } : undefined)}>
@@ -412,7 +416,7 @@ function RouteStatus({ issues, rows }: { issues: StatusIssue[]; rows: { name: st
         {hit.length > 0 && hi - lo <= 14 && (
           <ol className="minidiag" aria-label="Affected stops">
             {rows.slice(lo, hi + 1).map((r, k) => (
-              <li key={r.naptan} className={hit.includes(lo + k) ? 'hit' : ''} style={{ ['--c' as string]: r.colour }}>
+              <li key={r.naptan} className={hit.includes(lo + k) ? 'hit' : ''} style={{ ['--c' as string]: rail(r.colour) }}>
                 <span className="md-rail" aria-hidden="true" /><span>{r.name}</span>{hit.includes(lo + k) && <em>affected</em>}
               </li>
             ))}

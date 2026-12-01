@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { contrast, hexToRgb, rgbToHex, NEUTRAL } from '../src/lib/colour.ts';
 import { RAIL } from '../src/lib/lines.ts';
 import { TRAM_COLOUR } from '../src/lib/data.ts';
+import { BUS_INK_DARK, busTone } from '../src/lib/busPalette.ts';
+import { mix } from '../src/lib/colour.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const css = readFileSync(join(root, 'src', 'styles', 'calm.css'), 'utf8');
@@ -55,7 +57,7 @@ test('dark mode: softened line badges keep 4.5:1 text', () => {
   const s = Number(/saturate\(([\d.]+)\)/.exec(css)?.[1] ?? 1);
   const pairs: [string, string, string][] = [
     ...Object.values(RAIL).map((m) => [m.name, m.colour, m.ink] as [string, string, string]),
-    ...[...new Set(hubs.map((h) => h.colour).filter(Boolean) as string[])].map((c) => ['bus', c, '#FFFFFF'] as [string, string, string]),
+    ...[...new Set(hubs.map((h) => h.colour).filter(Boolean) as string[])].map((c) => ['bus', busTone(c, true), BUS_INK_DARK] as [string, string, string]),
     ['neutral', NEUTRAL, '#FFFFFF'], ['tram', TRAM_COLOUR, '#FFFFFF'],
   ];
   const bad = pairs.filter(([, bg, fg]) => contrast(saturate(bg, s), saturate(fg, s)) < 4.5)
@@ -67,4 +69,14 @@ test('dark mode: warning chips are readable', () => {
   const m = /\.issuechip \{ background: (#\w+); color: (#\w+); \}/.exec(css);
   assert.ok(m, 'dark issuechip rule');
   assert.ok(contrast(m[1], m[2]) >= 4.5, `issuechip ${contrast(m[1], m[2]).toFixed(2)}`);
+});
+
+test('Set Home tint and the diversions banner keep normal ink text readable', () => {
+  for (const [name, t] of [['light', light], ['dark', dark]] as const) {
+    // .sc.main: accent 20% over surface (color-mix in sRGB ≈ OKLab mix for these tones)
+    const tint = mix(t.surface, t.accent, 0.2);
+    assert.ok(contrast(t.ink, tint) >= 4.5, `${name} Set Home ${contrast(t.ink, tint).toFixed(2)}`);
+    assert.ok(contrast(t.ink, t.notice) >= 4.5, `${name} banner text`);
+    assert.ok(contrast(t['notice-icon'], t.notice) >= 3, `${name} banner icon`);
+  }
 });

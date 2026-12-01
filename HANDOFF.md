@@ -11,7 +11,7 @@ Read this first. It describes what exists, how it works, the rules, and what's l
 
 1. **Never touch `main`.** It holds other code. Work, commit and push only on `claude/busline-london-handoff-334b6u`.
 2. **Never put API keys in chat or in code.**
-   - `TFL_APP_KEY` and `NR_API_KEY` go in Vercel environment variables only, and stay server-side in `/api`.
+   - `TFL_APP_KEY`, `NR_API_KEY` and `GITHUB_TOKEN` (bug reports) go in Vercel environment variables only, and stay server-side in `/api`.
 3. **Keep the user's personal details private.**
 4. **End commits with the owner's attribution lines.**
    - Put no model names in commits.
@@ -199,6 +199,38 @@ Then poll the live site until the new JS bundle contains a string from your chan
    - crowding
    - push notifications for disruption on saved trips
    - offline mode for the network file (about 2 MB)
+
+## Calm redesign, pale buses, trains on Nearby, bug reports (issues #1–#4, #6, #8, #9)
+
+- **Pale bus palette (#3).**
+  - `src/lib/busPalette.ts` holds seven pale colours (light and dark tones) with dark route numbers.
+  - The data stores the light palette. The app converts at display time:
+    - `tone()` for badges and dots, in the current theme;
+    - `busLine()` for map and sheet lines: deeper on the light map, the dark tone on the dark one.
+    - The app root calls `setBusDark()` before rendering.
+  - **The colour assignment** is `assignPale()` in `scripts/lib/palette.ts`. It uses simulated annealing with a fixed seed, so rebuilds give the same answer.
+    - Majors next to each other along a route never share a colour or look alike (0 of 348 pairs).
+    - 40 pairs still look alike to colour-blind riders, which is the limit of these 7 colours. A test caps it at 13%.
+    - Sand `#D9C9A8` and peach `#E3C3A0` are only ΔE 1.9 apart. A better 7th colour would help; ask the owner.
+  - `scripts/recolour.ts` recoloured the existing data in place (no TfL download needed). `build.ts` uses the same rule from now on.
+- **Calm map (#6).**
+  - Thin route lines.
+  - Stops are hollow dots until zoom 16, then full markers: pale fill, dark glyph.
+  - Quiet base maps with no yellow roads: day `#EAE6DE`, night `#1B2120`.
+  - The dark-map location dot is `#5A87E0`, for 3:1 contrast.
+- **Trains (#9).**
+  - **Nearby → All** is one "Near you" list mixing bus cards and station cards, nearest first.
+  - **Station screen:** tapping a station opens its departure board (`StationScreen`, store `openStation`).
+  - **Map:** rail lines in official colours (the black Northern line gets a light edge on the dark map) and station rings that open the board.
+  - **Bus stop pages** at stations show "Trains here".
+  - The data is `public/data/rail.json`, built by `scripts/track.ts`.
+- **Bug reports (#8).** Details are in `BUGS.md`.
+  - The sheet is opened from the map menu, by shaking (Android), or from the schematic top bar.
+  - It POSTs to `/api/report`, which creates a labelled issue.
+  - **Owner action:** add `GITHUB_TOKEN` in Vercel. It's a fine-grained token for `itkayd/Busline` with Issues and Contents read/write. Without it the app says reports aren't set up.
+- **Gotchas:**
+  - Vaul doesn't pass `modal={false}` to Radix, so the main sheet traps focus. Any new form outside it must be its own Vaul/Radix dialog (see `report.tsx`).
+  - **Local testing of `/api/report`:** this container has a `GITHUB_TOKEN` in its environment, so a local preview files **real** issues. Start the preview with `env -u GITHUB_TOKEN …`.
 
 ## Real track on the map
 

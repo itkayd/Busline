@@ -1,6 +1,7 @@
 // A Google-Maps-like look on free OpenFreeMap data: restyle the Liberty style's
 // layers with a soft grey/white palette (day) or a blue-grey night palette.
 import type { StyleSpecification, LayerSpecification } from 'maplibre-gl';
+import { busInk, busTone } from '../lib/busPalette';
 
 interface Palette {
   land: string; residential: string; park: string; wood: string; water: string; waterLabel: string;
@@ -9,19 +10,21 @@ interface Palette {
   path: string; roadLabel: string; placeLabel: string; poiLabel: string; halo: string; hospital: string; school: string;
 }
 
-// Day: warm paper to match the app (#F4F1EC); soft amber main roads.
+// Quiet base maps (issue #6): the routes and stops are the content, so roads stay muted
+// warm greys (no bright yellow) and nothing is blue-tinted except water, softly.
+// Day: warm paper #EAE6DE, roads #DDD8CE, parks #DEE3D6.
 const DAY: Palette = {
-  land: '#F4F1EC', residential: '#F0EDE7', park: '#D3E7D2', wood: '#CAE1C8', water: '#B3D4E8', waterLabel: '#3F6F94',
-  building: '#E7E3DC', minor: '#FDFCFA', minorCase: '#DDD8CF', secondary: '#FDFCFA', secondaryCase: '#D6D0C6',
-  primary: '#F5E4B5', primaryCase: '#E2CB8E', motorway: '#F0CE8C', motorwayCase: '#D3AF68', rail: '#CBC6BE', path: '#FDFCFA',
-  roadLabel: '#5F6A66', placeLabel: '#3B4542', poiLabel: '#66706C', halo: '#FBFAF7', hospital: '#F4E3DF', school: '#EEEAE1',
+  land: '#EAE6DE', residential: '#E7E3DA', park: '#DEE3D6', wood: '#D8DFCF', water: '#CCD8DC', waterLabel: '#4F6A73',
+  building: '#E1DCD3', minor: '#E2DDD4', minorCase: '#DDD8CE', secondary: '#DDD8CE', secondaryCase: '#D3CDC1',
+  primary: '#D7D0C3', primaryCase: '#CCC4B5', motorway: '#D0C8B8', motorwayCase: '#C3BAA8', rail: '#D0CABF', path: '#E4E0D8',
+  roadLabel: '#5F6A66', placeLabel: '#3B4542', poiLabel: '#5F6A66', halo: '#EAE6DE', hospital: '#E9DEDA', school: '#E6E1D7',
 };
-// Night: charcoal-green to match the app (#1B2120), not black or blue-grey; quiet roads.
+// Night: charcoal-green #1B2120, roads #2B3331, parks #202C28, muted labels #7F8B87.
 const NIGHT: Palette = {
-  land: '#1E2524', residential: '#212827', park: '#223029', wood: '#212E28', water: '#18282D', waterLabel: '#7C9BA1',
-  building: '#272F2D', minor: '#2D3634', minorCase: '#1B2120', secondary: '#343E3B', secondaryCase: '#1B2120',
-  primary: '#45473B', primaryCase: '#1B2120', motorway: '#555140', motorwayCase: '#1B2120', rail: '#38423F', path: '#2F3836',
-  roadLabel: '#9AA5A1', placeLabel: '#CBD3D0', poiLabel: '#8D9894', halo: '#1B2120', hospital: '#2D2F2D', school: '#283030',
+  land: '#1B2120', residential: '#1D2322', park: '#202C28', wood: '#1F2A26', water: '#17241F', waterLabel: '#7F8B87',
+  building: '#222927', minor: '#262E2C', minorCase: '#1B2120', secondary: '#2B3331', secondaryCase: '#1B2120',
+  primary: '#313936', primaryCase: '#1B2120', motorway: '#363E3A', motorwayCase: '#1B2120', rail: '#2C3432', path: '#252C2A',
+  roadLabel: '#7F8B87', placeLabel: '#A3AEAA', poiLabel: '#7F8B87', halo: '#1B2120', hospital: '#242827', school: '#222927',
 };
 
 type Rule = [RegExp, (p: Palette) => Record<string, unknown>];
@@ -87,7 +90,10 @@ export function googleLike(style: StyleSpecification, mode: 'light' | 'dark'): S
 
 /** Rounded-square bus-stop marker in a given colour with a white bus glyph.
  *  48 px canvas, added at pixelRatio 2 → 24 css px at icon-size 1. */
-export function stopIcon(hex: string): { width: number; height: number; data: Uint8ClampedArray } {
+/** A bus-stop marker: the route's pale colour with a dark bus glyph, rimmed in the map's
+ *  surface colour (issue #3: pale fills carry dark ink). */
+export function stopIcon(stored: string, dark = false): { width: number; height: number; data: Uint8ClampedArray } {
+  const hex = busTone(stored, dark), ink = busInk(dark), rim = dark ? '#232A29' : '#FBFAF7';
   const s = 48, c = document.createElement('canvas');
   c.width = c.height = s;
   const g = c.getContext('2d')!;
@@ -98,18 +104,18 @@ export function stopIcon(hex: string): { width: number; height: number; data: Ui
       this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath();
     };
   }
-  // white rim so the marker reads on any base map and over route lines
-  g.fillStyle = '#FFFFFF';
+  // a rim so the marker reads on any base map and over route lines
+  g.fillStyle = rim;
   g.beginPath(); g.roundRect(1, 1, s - 2, s - 2, 12); g.fill();
   g.fillStyle = hex;
   g.beginPath(); g.roundRect(4.5, 4.5, s - 9, s - 9, 9); g.fill();
   // bus glyph: body, windscreen, wheels
-  g.fillStyle = '#FFFFFF';
+  g.fillStyle = ink;
   g.beginPath(); g.roundRect(13, 10.5, 22, 24, 5); g.fill();
   g.fillStyle = hex;
   g.beginPath(); g.roundRect(16, 14, 16, 8.5, 1.5); g.fill();
   g.beginPath(); g.arc(18, 28.5, 2.1, 0, Math.PI * 2); g.arc(30, 28.5, 2.1, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#FFFFFF';
+  g.fillStyle = ink;
   g.beginPath(); g.roundRect(14.5, 33.5, 4.5, 4, 1.2); g.roundRect(29, 33.5, 4.5, 4, 1.2); g.fill();
   const img = g.getImageData(0, 0, s, s);
   return { width: s, height: s, data: img.data };

@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Maximize2, Minus, Plus } from 'lucide-react';
 import { NEUTRAL } from '../lib/colour';
-import { pathColours, routeSort, type Data, type Hub } from '../lib/data';
+import { pathColours, routeSort, tone, type Data, type Hub } from '../lib/data';
+import { busLine, isBusDark } from '../lib/busPalette';
 import { prefersReducedMotion } from '../lib/useMedia';
 import { useStore } from '../store/store';
 
@@ -14,7 +15,7 @@ const LABEL_PX = 12, NUM_PX = 10.5, NUM_LINE = 12, NUMS_PER_LINE = 7;
 const ZOOMCTL_H = 3 * 44 + 2 * 8; // three 44 px buttons, 8 px gaps
 
 /** Route lines: built once per data load, never on pan/zoom. */
-const RouteLayer = memo(function RouteLayer({ data }: { data: Data }) {
+const RouteLayer = memo(function RouteLayer({ data, dark }: { data: Data; dark: boolean }) {
   const { gradients, coloured, plain } = useMemo(() => {
     const gradients: JSX.Element[] = [];
     const coloured: JSX.Element[] = [];
@@ -27,7 +28,7 @@ const RouteLayer = memo(function RouteLayer({ data }: { data: Data }) {
         plain.push(<path key={r.id} d={'M' + pts.map((p) => `${p.x} ${p.y}`).join('L')} data-route={r.id} vectorEffect="non-scaling-stroke" />);
         continue;
       }
-      const cols = pathColours(r, data.hubs);
+      const cols = pathColours(r, data.hubs).map((c) => busLine(c, dark));
       // split at major stations so each piece fades from one colour to the next
       const cuts = [0, ...r.path.map((id, i) => (data.hubs.get(id)!.major ? i : -1)).filter((i) => i > 0 && i < pts.length - 1), pts.length - 1];
       for (let k = 0; k < cuts.length - 1; k++) {
@@ -49,7 +50,7 @@ const RouteLayer = memo(function RouteLayer({ data }: { data: Data }) {
       }
     }
     return { gradients, coloured, plain };
-  }, [data]);
+  }, [data, dark]);
   return (
     <>
       <defs>{gradients}</defs>
@@ -287,7 +288,7 @@ export function Map({ data }: { data: Data }) {
         </defs>
         <rect className="bg" x={bounds.x0 - 4000} y={bounds.y0 - 4000} width={bounds.x1 - bounds.x0 + 8000} height={bounds.y1 - bounds.y0 + 8000} fill="url(#grid)" />
         <g style={{ opacity: sel ? 0.13 : 1, transition: 'opacity .2s' }}>
-          <RouteLayer data={data} />
+          <RouteLayer data={data} dark={isBusDark()} />
         </g>
         {sel && selPts && (
           <g pointerEvents="none">
@@ -317,7 +318,7 @@ export function Map({ data }: { data: Data }) {
                 style={{ cursor: 'pointer' }}>
                 <circle cx={h.x} cy={h.y} r={16 * u} fill="transparent" />
                 <circle cx={h.x} cy={h.y} r={R_OUTER * u} fill="var(--paper)" stroke="var(--ink)" strokeWidth={RING * u} />
-                <circle cx={h.x} cy={h.y} r={R_INNER * u} fill={h.colour} />
+                <circle cx={h.x} cy={h.y} r={R_INNER * u} fill={h.colour && tone(h.colour)} />
                 {station === h.id && <circle cx={h.x} cy={h.y} r={10 * u} fill="none" stroke="var(--ink)" strokeWidth={2 * u} />}
                 {showLabel && (
                   <text x={tx} y={h.y + 4 * u} textAnchor={anchor} fontSize={LABEL_PX * u} className="label" strokeWidth={3.5 * u}>{h.name}</text>
@@ -342,7 +343,7 @@ export function Map({ data }: { data: Data }) {
 function SelectedRoute({ data, routeId }: { data: Data; routeId: string }) {
   const r = data.routes.get(routeId)!;
   const pts = r.path.map((id) => data.hubs.get(id)!);
-  const cols = pathColours(r, data.hubs);
+  const cols = pathColours(r, data.hubs).map((c) => busLine(c, isBusDark()));
   return (
     <g fill="none" strokeWidth={4} strokeLinecap="round">
       {pts.slice(1).map((p, i) => (

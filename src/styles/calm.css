@@ -12,6 +12,7 @@
   --shadow: 0 6px 24px rgba(38, 48, 46, 0.08);
   --float: 0 1px 2px rgba(38, 48, 46, 0.06), 0 4px 14px rgba(38, 48, 46, 0.10);
   --radius: 18px;
+  --bus-ink: #26302E; --notice: #F1E8D6; --notice-icon: #8A5E17;
 }
 :root[data-theme="dark"] {
   --paper: #1B2120; --surface: #232A29; --row: #2A3231; --ink: #DCE3E0; --muted: #A3AEAA;
@@ -19,6 +20,7 @@
   --grid: rgba(220, 227, 224, 0.03);
   --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
   --float: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.28);
+  --bus-ink: #1B2120; --notice: #2E2A20; --notice-icon: #E3C07A;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -27,12 +29,13 @@
     --grid: rgba(220, 227, 224, 0.03);
     --shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
     --float: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 14px rgba(0, 0, 0, 0.28);
+    --bus-ink: #1B2120; --notice: #2E2A20; --notice-icon: #E3C07A;
   }
 }
 
 /* ---------------------------------------------------------------- quieter type */
 body { font: 400 16px/1.5 Overpass, system-ui, sans-serif; }
-.nband-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--ink); }
+.nband-title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; color: var(--accent); }
 .sheethead .h2 { font-weight: 700; }
 
 /* ---------------------------------------------------------------- more air */
@@ -40,7 +43,7 @@ body { font: 400 16px/1.5 Overpass, system-ui, sans-serif; }
 .ncard { border-radius: var(--radius); padding: 8px 10px 10px; }
 .nrow { padding: 14px 16px; }
 .nsearch { height: 52px; border-radius: 16px; }
-.nsheet { box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.10); border-radius: 20px 20px 0 0; }
+.nsheet { box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.10); border-radius: 22px 22px 0 0; }
 
 /* ---------------------------------------------------------------- quieter floating controls:
    no hard outline, a soft shadow instead (tap targets unchanged: 44–48 px) */
@@ -74,3 +77,87 @@ body { font: 400 16px/1.5 Overpass, system-ui, sans-serif; }
 :root .maplibregl-ctrl-attrib a { color: var(--muted); }
 :root[data-theme="dark"] .maplibregl-ctrl-attrib-button { filter: invert(0.86); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .maplibregl-ctrl-attrib-button { filter: invert(0.86); } }
+
+/* ---------------------------------------------------------------- approved Nearby mock-up (#1, #2 follow-ups) */
+/* no hard outlines on search, cards, chips and tabs: a hairline underneath instead */
+.nsearch, .ncard, .dirtabs button, .sc, .fromto, .stopedit, .ghostbtn, .se-stay, .daychips button {
+  border-color: transparent; box-shadow: 0 1px 0 var(--rule);
+}
+.nsearch:focus-within { border-color: var(--accent); }
+.ncard.active { border-color: var(--accent); }
+.dirtabs button, .daychips button { border-radius: var(--radius); }
+/* selected tab: the row tone, not a heavy fill */
+.modetabs { background: var(--surface); box-shadow: 0 1px 0 var(--rule); }
+.modetabs button[aria-selected="true"] { background: var(--row); color: var(--ink); box-shadow: none; }
+.dirtabs button[aria-selected="true"] { background: var(--row); color: var(--ink); border-color: transparent; box-shadow: inset 0 0 0 1.5px var(--rule); }
+/* Set Home: a soft tint with normal ink text, not a solid teal block */
+.sc.main { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); color: var(--ink); box-shadow: 0 1px 0 var(--rule); }
+.sc.main .sc-ico { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); color: var(--ink); }
+/* diversions banner: a muted tone with normal ink text */
+.updateschip, :root[data-theme="dark"] .updateschip { background: var(--notice); color: var(--ink); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .updateschip { background: var(--notice); color: var(--ink); } }
+.updateschip > svg:first-child { color: var(--notice-icon); }
+
+/* ---------------------------------------------------------------- pale bus badges (#3) */
+/* dark route numbers on pale bus colours; trains and trams set their own (official) ink */
+.badge, .nbadge, .cbadge { color: var(--bus-ink); }
+.nbadge.tram, .cbadge.tram { color: #FFFFFF; }
+.busicon { color: var(--muted); }
+
+/* ---------------------------------------------------------------- trains near you (#9) */
+/* the station name opens its departure board */
+button.st-head { width: 100%; min-height: 44px; border: 0; background: none; padding: 0 0 4px; text-align: left; cursor: pointer; color: inherit; font: inherit; border-radius: 10px; }
+button.st-head:hover .st-name b { text-decoration: underline; text-underline-offset: 3px; }
+.st-name { flex: 1; min-width: 0; }
+.st-go { flex: none; color: var(--muted); }
+.st-ico.big { width: 40px; height: 40px; border-radius: 12px; flex: none; }
+.stcard { border-color: transparent; box-shadow: 0 1px 0 var(--rule); border-radius: var(--radius); }
+
+/* ---------------------------------------------------------------- Report a bug (#8) */
+.report-backdrop { position: fixed; inset: 0; z-index: 20; background: rgba(16, 22, 20, 0.35); }
+.report {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 21; margin: 0 auto; outline: none;
+  width: 100%; max-width: 560px; max-height: min(92vh, 860px); overflow-y: auto; overscroll-behavior: contain;
+  background: var(--paper); color: var(--ink); border-radius: 22px 22px 0 0; box-shadow: var(--shadow);
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.report-grab { width: 40px; height: 4px; margin: 4px auto 0; border-radius: 2px; background: var(--rule); }
+.report-head { display: flex; align-items: center; gap: 10px; min-height: 56px; }
+.report-head h2 { flex: 1; margin: 0; font-size: 20px; font-weight: 700; }
+.report-ico { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: color-mix(in srgb, var(--accent) 18%, var(--surface)); color: var(--ink); }
+.report-form { display: flex; flex-direction: column; gap: 14px; }
+.report .field { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.report .field > span, .report .field > legend { font-size: 13px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); padding: 0; }
+.report .field i { font-style: normal; font-weight: 400; color: var(--muted); }
+.report textarea, .report input:not([type]) {
+  width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink);
+  font: 400 16px/1.45 Overpass, system-ui, sans-serif; resize: vertical;
+}
+.report textarea:focus, .report input:not([type]):focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
+.report-sev { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.report-sev button {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 12px; text-align: left; cursor: pointer;
+  border-radius: 14px; border: 1px solid transparent; background: var(--surface); color: var(--ink); box-shadow: 0 1px 0 var(--rule);
+}
+.report-sev button b { font-size: 14px; }
+.report-sev button small { font-size: 12px; line-height: 1.3; color: var(--muted); }
+.report-sev button[aria-checked="true"] { background: var(--row); box-shadow: inset 0 0 0 2px var(--accent); }
+.report-pick { position: relative; align-self: flex-start; cursor: pointer; }
+.report-shot { display: flex; align-items: center; gap: 12px; }
+.report-shot img { width: 72px; height: 96px; object-fit: cover; border-radius: 10px; box-shadow: 0 1px 0 var(--rule); }
+.report-check { display: flex; align-items: flex-start; gap: 10px; min-height: 44px; font-size: 14px; cursor: pointer; }
+.report-check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.report-check small { color: var(--muted); }
+.report-note { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.report-err { color: #B3261E; font-size: 13px; font-weight: 600; }
+:root[data-theme="dark"] .report-err { color: #F2B8B5; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .report-err { color: #F2B8B5; } }
+.report .directions:disabled { opacity: .55; cursor: default; }
+.report-done { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 8px 12px; text-align: center; }
+.report-done svg { color: var(--accent); }
+.report-done p { margin: 0; font-size: 16px; }
+.report-done a { color: var(--accent); font-weight: 700; }
+.layers-panel .ghostbtn { width: 100%; }
+/* Send stays on screen however long the form gets */
+.report-foot { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; margin: 0 -16px; padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); background: var(--paper); box-shadow: 0 -1px 0 var(--rule); }
+.report-foot .report-err { margin: 0; }

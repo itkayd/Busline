@@ -21,6 +21,7 @@ export const CVD_THRESHOLD = 0.07; // neighbours must differ by ≥ ΔE 7 for co
 /** Combined distance: normal vision, with colour-blind vision scaled so ΔE 7 there counts as 12 here. */
 const deltaOk = (a: string, b: string) => Math.min(rawDelta(a, b), cvdDelta(a, b) * (0.12 / CVD_THRESHOLD));
 import { bearing, distM, type LatLon } from './geo.ts';
+import { BUS_PALETTE } from '../../src/lib/busPalette.ts';
 
 export type Area = 'central' | 'east' | 'north-east' | 'north' | 'north-west' | 'west' | 'south-west' | 'south-east';
 
@@ -173,3 +174,59 @@ export function assignColours(
 
   return { colours, area, zone1, neighbours, minNeighbour, worstPair, minContrast, threshold: THRESHOLD, violations, pairCount, nearest, minCvd, cvdViolations };
 }
+
+// ---------------------------------------------------------------- pale bus palette (issue #3)
+
+/**
+ * Give each major station one of the seven pale colours. Seven colours can't keep every
+ * station within 3 km apart, so what matters is what riders see: stations next to each
+ * other along a route (the route fades between their colours) must look different:
+ * never the same colour, never two that look alike (sand and peach are only ΔE 1.9
+ * apart), and as far as the palette allows, different for colour-blind riders too.
+ * Simulated annealing with a fixed seed, so a rebuild gives the same answer.
+ */
+export function assignPale(
+  majors: { id: string; lat: number; lon: number }[],
+  adjacent: [string, string][],
+  fixed: Record<string, string> = {},
+) {
+  const P = BUS_PALETTE, K = P.length;
+  const idx = new Map(majors.map((m, i) => [m.id, i]));
+  const E = new Set<string>();
+  for (const [a, b] of adjacent) {
+    const i = idx.get(a), j = idx.get(b);
+    if (i !== undefined && j !== undefined && i !== j) E.add(i < j ? `${i},${j}` : `${j},${i}`);
+  }
+  const edges = [...E].map((e) => e.split(',').map(Number) as [number, number]);
+  const adj = majors.map(() => [] as number[]);
+  for (const [a, b] of edges) { adj[a].push(b); adj[b].push(a); }
+  const pen = P.map((a) => P.map((b) => {
+    const n = rawDelta(a, b), c = cvdDelta(a, b);
+    return (n < PALE_ALIKE ? 10 : 0) + (c < 0.02 ? 2 : 0) + Math.max(0, 0.08 - n) * 20 + Math.max(0, 0.04 - c) * 20;
+  }));
+  const pinned = majors.map((m) => (fixed[m.id] ? P.indexOf(fixed[m.id]) : -1));
+  let seed = 0x9e3779b9;
+  const rand = () => { seed = (seed + 0x6d2b79f5) | 0; let t = seed; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let col = majors.map((_, i) => (pinned[i] >= 0 ? pinned[i] : i % K));
+  let cur = edges.reduce((s, [a, b]) => s + pen[col[a]][col[b]], 0), best = cur, bestCol = col.slice(), T = 5;
+  for (let it = 0; it < 400000; it++) {
+    const v = Math.floor(rand() * majors.length), c = Math.floor(rand() * K), o = col[v];
+    if (c === o || pinned[v] >= 0) continue;
+    let d = 0;
+    for (const n of adj[v]) d += pen[c][col[n]] - pen[o][col[n]];
+    if (d <= 0 || rand() < Math.exp(-d / T)) { col[v] = c; cur += d; if (cur < best) { best = cur; bestCol = col.slice(); } }
+    T *= 0.99997;
+  }
+  col = bestCol;
+  const colours = new Map(majors.map((m, i) => [m.id, P[col[i]]]));
+  const name = ([a, b]: [number, number]) => `${majors[a].id}|${majors[b].id}`;
+  return {
+    colours,
+    pairs: edges.length,
+    same: edges.filter(([a, b]) => col[a] === col[b]).map(name),
+    lookAlike: edges.filter(([a, b]) => rawDelta(P[col[a]], P[col[b]]) < PALE_ALIKE).map(name),
+    cvdAlike: edges.filter(([a, b]) => cvdDelta(P[col[a]], P[col[b]]) < 0.02).map(name),
+  };
+}
+/** Two pale colours closer than this look the same. */
+export const PALE_ALIKE = 0.035;

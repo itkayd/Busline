@@ -1,7 +1,6 @@
 // Home extras: saved trips with live "leave in" countdowns, and service updates.
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, ArrowLeft, CalendarClock, ChevronRight, Trash2 } from 'lucide-react';
-import { NEUTRAL } from '../lib/colour';
 import { badgeStyle, lineLabel, type Data } from '../lib/data';
 import { useStore } from '../store/store';
 import { deletePlan, describeWhen, issueKind, leaveTime, recentRoutes, useIssues, usePlans, type Issue, type SavedPlan } from './plans';

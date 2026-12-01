@@ -1,8 +1,10 @@
 import { Component, StrictMode, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Layers, Map as MapIcon, Monitor, Moon, Network, Sun } from 'lucide-react';
+import { Bug, Layers, Map as MapIcon, Monitor, Moon, Network, Sun } from 'lucide-react';
 import './styles/tokens.css';
 import './styles/calm.css';
+import { setBusDark } from './lib/busPalette';
+import { useMedia } from './lib/useMedia';
 import { Map as SchematicMap } from './components/Map';
 import { Sheet } from './components/Sheet';
 import { loadData, type Data } from './lib/data';
@@ -12,6 +14,8 @@ import { NearbySheet } from './live/NearbySheet';
 import { useArrivals, useLocation, useNearby } from './live/api';
 import { warmPlanner } from './router/client';
 import { startReminders } from './live/reminders';
+import { ReportSheet, useShakeToReport } from './live/report';
+import { startReportQueue } from './lib/bugReports';
 
 function ThemeButton() {
   const { theme, cycleTheme } = useStore();
@@ -35,7 +39,7 @@ function ModeSwitch() {
 
 /** One button for map style and theme, so the map stays clear. */
 function LayersMenu() {
-  const { provider, setProvider, theme, setTheme } = useStore();
+  const { provider, setProvider, theme, setTheme, setReportOpen } = useStore();
   const [open, setOpen] = useState(false);
   return (
     <div className="layers">
@@ -54,6 +58,8 @@ function LayersMenu() {
               <button key={t} aria-pressed={theme === t} onClick={() => setTheme(t)}><Icon size={15} />{label}</button>
             ))}
           </div>
+          <h4>Help</h4>
+          <button className="ghostbtn" onClick={() => { setOpen(false); setReportOpen(true); }}><Bug size={16} aria-hidden="true" /> Report a bug</button>
           <button className="layers-done" onClick={() => setOpen(false)}>Done</button>
         </div>
       )}
@@ -107,6 +113,7 @@ function Schematic({ data }: { data: Data }) {
       <header className="topbar">
         <ModeSwitch />
         <div className="spacer" />
+        <button className="roundbtn" aria-label="Report a bug" onClick={() => useStore.getState().setReportOpen(true)}><Bug size={20} /></button>
         <ThemeButton />
       </header>
       <main className="stage">
@@ -135,10 +142,16 @@ function openDeepLink(data: Data) {
 function App() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const { mode } = useStore();
+  const { mode, theme } = useStore();
+  // bus colours have a dark-mode tone: set it before anything below renders a badge
+  const systemDark = useMedia('(prefers-color-scheme: dark)');
+  setBusDark(theme === 'dark' || (theme === 'auto' && systemDark));
+  // reports saved while offline go out when the app opens or the connection returns
+  useEffect(() => startReportQueue(), []);
+  useShakeToReport();
   useEffect(() => { loadData().then((d) => { setData(d); openDeepLink(d); }, (e) => setError(String(e))); }, []);
   if (!data) return <div className="loading">{error ?? 'Loading network…'}</div>;
-  return mode === 'live' ? <Live data={data} /> : <Schematic data={data} />;
+  return <>{mode === 'live' ? <Live data={data} /> : <Schematic data={data} />}<ReportSheet /></>;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>);

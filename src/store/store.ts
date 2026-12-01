@@ -10,7 +10,9 @@ export interface Overlay { stops: { lon: number; lat: number; c: string; hub: st
 export interface Focus { lat: number; lon: number; zoom: number }
 export interface Place { name: string; lat?: number; lon?: number; query?: string }
 export interface Trip { legs: { mode: string; c: string; path: [number, number][] }[]; points: { lon: number; lat: number; kind: 'start' | 'end' | 'change' | 'via'; c: string; label?: string }[] }
-export type Screen = { type: 'journey'; to: Place; planId?: string } | { type: 'updates' } | { type: 'routes'; filter?: 'day' | 'night' | 'tram' | 'fav' } | { type: 'places' } | { type: 'vehicle'; id: string; line: string } | { type: 'nearby' } | { type: 'route'; id: string; dir?: string; focusHub?: string } | { type: 'place'; hub: string; stop?: { id: string; lat: number; lon: number } };
+export type Screen = { type: 'journey'; to: Place; planId?: string } | { type: 'updates' } | { type: 'routes'; filter?: 'day' | 'night' | 'tram' | 'fav' } | { type: 'places' } | { type: 'vehicle'; id: string; line: string } | { type: 'nearby' } | { type: 'route'; id: string; dir?: string; focusHub?: string } | { type: 'place'; hub: string; stop?: { id: string; lat: number; lon: number } } | { type: 'station'; st: StationRef };
+/** A train station: every NaPTAN id it answers to, its lines, and where it is. */
+export interface StationRef { ids: string[]; name: string; lat: number; lon: number; lines: string[]; modes: string[]; distance?: number }
 export type MapProvider = 'google' | 'openfreemap' | 'versatiles';
 const PROVIDER_KEY = 'busline.mapProvider';
 const savedProvider = (): MapProvider => {
@@ -39,6 +41,11 @@ interface State {
   openRoute: (id: string, dir?: string, focusHub?: string) => void;
   openPlace: (hub: string, stop?: { id: string; lat: number; lon: number }) => void;
   openVehicle: (id: string, line: string) => void;
+  /** a train station's departure board */
+  openStation: (st: StationRef) => void;
+  /** the Report a bug sheet */
+  reportOpen: boolean;
+  setReportOpen: (open: boolean) => void;
   back: () => void;
   home: () => void;
   provider: MapProvider;
@@ -81,6 +88,9 @@ export const useStore = create<State>((set, get) => ({
   openRoute: (id, dir, focusHub) => { pushRecent(id); set({ stack: [...get().stack, { type: 'route', id, dir, focusHub }], route: id }); },
   openPlace: (hub, stop) => set({ stack: [...get().stack, { type: 'place', hub, stop }], route: null }),
   openVehicle: (id, line) => set({ stack: [...get().stack, { type: 'vehicle', id, line }], route: line }),
+  reportOpen: false,
+  setReportOpen: (reportOpen) => set({ reportOpen }),
+  openStation: (st) => set({ stack: [...get().stack, { type: 'station', st }], route: null, focus: { lat: st.lat, lon: st.lon, zoom: 15.5 } }),
   back: () => {
     const stack = get().stack.length > 1 ? get().stack.slice(0, -1) : get().stack;
     const top = stack[stack.length - 1];

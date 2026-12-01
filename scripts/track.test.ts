@@ -56,3 +56,18 @@ test('railPath follows the track both ways and falls back to straight lines', as
   assert.deepEqual(back, fwd.slice().reverse());
   assert.deepEqual(railPath(['nowhere', 'else'], [A, B]), [A, B]);
 });
+
+test('rail map: every train and tram line, in its official colour, with stations that know their ids', async () => {
+  const { railMeta } = await import('../src/lib/lines.ts');
+  const rail = JSON.parse(readFileSync(join(dir, 'rail.json'), 'utf8'));
+  const lines = new Set(net.patterns.filter((p: any) => p.m).map((p: any) => p.r));
+  for (const id of lines) {
+    assert.ok(rail.lines[id]?.length, `${id} missing from the rail map`);
+    if (id !== 'TRAM') assert.ok(railMeta(id), `${id} has no official colour`);
+  }
+  assert.ok(rail.stations.length > 500, `only ${rail.stations.length} stations`);
+  for (const [name, lat, lon, ids, ls] of rail.stations) {
+    assert.ok(name && ids.length && ls.length, `${name}: incomplete`);
+    assert.ok(lat > 51 && lat < 52 && lon > -1 && lon < 1, `${name}: odd position`);
+  }
+});

@@ -2,7 +2,8 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowDownUp, Repeat2, Navigation, ArrowLeft, ArrowRight, Bell, BookmarkPlus, Bus, CalendarClock, Clock, Footprints, LocateFixed, MapPin, Plus, Search, Shuffle, TrainFront, TrainFrontTunnel, TramFront, X } from 'lucide-react';
 import { isRail, lineName, railMeta, vehicleWord } from '../lib/lines';
 import { NEUTRAL } from '../lib/colour';
-import { colourAt, isTram, lineLabel, TRAM_COLOUR, type Data } from '../lib/data';
+import { colourAt, isTram, lineLabel, TRAM_COLOUR, tone, type Data } from '../lib/data';
+import { busInk, busLine, isBusDark } from '../lib/busPalette';
 import { useStore, type Place, type Trip } from '../store/store';
 import type { LatLon } from './api';
 import { LiveIcon } from './NearbySheet';
@@ -80,15 +81,21 @@ function legColour(data: Data, l: ULeg): string {
   return best ? colourAt(r, best, data.hubs) : NEUTRAL;
 }
 
+/** A leg's colour as drawn in the current theme: official for trains and trams; for buses,
+ *  the pale fill (badges) or the deeper line tone (route lines). */
+const isBusLeg = (l: ULeg) => !railMeta(l.line) && !isTram(l.line);
+const legFill = (data: Data, l: ULeg) => (isBusLeg(l) ? tone(legColour(data, l)) : legColour(data, l));
+const legLine = (data: Data, l: ULeg) => (isBusLeg(l) ? busLine(legColour(data, l), isBusDark()) : legColour(data, l));
+
 /** Everything to draw: the chosen journey of each leg of the trip, numbered stops, the destination. */
 function toTrip(data: Data, js: UJourney[], vias: { lat: number; lon: number; label: string }[]): Trip {
   const legs = js.flatMap((j) => j.legs);
   if (!legs.length) return { legs: [], points: [] };
   const last = legs[legs.length - 1].to;
   return {
-    legs: legs.map((l) => ({ mode: l.mode, c: l.mode === 'bus' ? legColour(data, l) : '#6F7C78', path: l.path })),
+    legs: legs.map((l) => ({ mode: l.mode, c: l.mode === 'bus' ? legLine(data, l) : '#6F7C78', path: l.path })),
     points: [
-      ...legs.filter((l) => l.mode === 'bus').map((l) => ({ lon: l.from.lon, lat: l.from.lat, kind: 'change' as const, c: legColour(data, l) })),
+      ...legs.filter((l) => l.mode === 'bus').map((l) => ({ lon: l.from.lon, lat: l.from.lat, kind: 'change' as const, c: legLine(data, l) })),
       ...vias.map((v) => ({ lon: v.lon, lat: v.lat, kind: 'via' as const, c: '#0B6E69', label: v.label })),
       { lon: last.lon, lat: last.lat, kind: 'end', c: '#0B6E69' },
     ],
@@ -237,7 +244,7 @@ const ModeIcon = ({ line, size = 15 }: { line: string | null; size?: number }) =
 function LineBadge({ data, l }: { data: Data; l: ULeg }) {
   const rm = railMeta(l.line);
   return (
-    <span className={`cbadge${rm ? ' rail' : ''}`} style={{ background: legColour(data, l), color: rm?.ink }}>
+    <span className={`cbadge${rm ? ' rail' : ''}`} style={{ background: legFill(data, l), color: rm?.ink ?? busInk(isBusDark()) }}>
       {rm && <ModeIcon line={l.line} size={13} />}{lineLabel(l.line!)}
     </span>
   );
@@ -308,7 +315,7 @@ function Searching({ data, to }: { data: Data; to: Place }) {
       <div className="searching-bar"><span /></div>
       <div className="searching-badges" aria-hidden="true">
         {sample.map((r, i) => (
-          <span key={i} className={`cbadge${(tick + i) % 6 === 0 ? ' on' : ''}`} style={{ background: data.hubs.get(r.via[0])!.colour! }}>{r.id}</span>
+          <span key={i} className={`cbadge${(tick + i) % 6 === 0 ? ' on' : ''}`} style={{ background: tone(data.hubs.get(r.via[0])!.colour!) }}>{r.id}</span>
         ))}
       </div>
       <p className="searching-note">Checking {data.meta.routeCount} bus routes, every Tube, DLR, Overground and Elizabeth line train, trams and National Rail, with the changes and short walks between them.</p>
@@ -339,7 +346,7 @@ function LegList({ data, j, liveEta, issues }: { data: Data; j: UJourney; liveEt
         <Fragment key={i}>
         {l.mode === 'bus' && j.legs[i - 1]?.mode === 'bus' && <ChangeStep from={j.legs[i - 1]} to={l} />}
         {l.mode === 'walk' && j.legs[i - 1]?.mode === 'bus' && j.legs[i + 1]?.mode === 'bus' ? <ChangeStep from={j.legs[i - 1]} walk={l} to={j.legs[i + 1]} /> : (
-        <li className={`leg ${l.mode}`} style={{ ['--c' as string]: l.mode === 'bus' ? legColour(data, l) : '#8A9692' }}>
+        <li className={`leg ${l.mode}`} style={{ ['--c' as string]: l.mode === 'bus' ? legLine(data, l) : '#8A9692' }}>
           <span className="leg-time">{time(l.dep)}</span>
           <span className="leg-rail" aria-hidden="true" />
           <div className="leg-body">
@@ -420,7 +427,7 @@ export function PlacePicker({ data, title, allowMe, onPick, onClose }: { data: D
         {allowMe && <button className="result" onClick={() => onPick(null)}><span className="pdot go"><LocateFixed size={16} /></span><span className="result-text">Your location</span></button>}
         {places.map((h) => (
           <button key={h.id} className="result" onClick={() => onPick({ name: h.name, lat: h.lat, lon: h.lon })}>
-            <span className="pdot" style={{ background: h.major ? h.colour : 'var(--surface)', boxShadow: h.major ? undefined : 'inset 0 0 0 3px #8A9692' }} />
+            <span className="pdot" style={{ background: h.major && h.colour ? tone(h.colour) : 'var(--surface)', boxShadow: h.major ? undefined : 'inset 0 0 0 3px #8A9692' }} />
             <span className="result-text">{h.name}<small>{h.routes.length} routes</small></span>
           </button>
         ))}

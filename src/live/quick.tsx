@@ -2,14 +2,13 @@
 // your impact) and the All routes and Places screens.
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Briefcase, ChevronRight, Clock, Home, Leaf, Map as MapIcon, MapPin, Moon, Network, Plus, Search, Star, TriangleAlert, X } from 'lucide-react';
-import { NEUTRAL } from '../lib/colour';
-import { badgeStyle, lineLabel, routeSort, type Data } from '../lib/data';
+import { badgeStyle, lineLabel, routeColour, routeSort, tone, type Data } from '../lib/data';
 import { useStore, type Place } from '../store/store';
 import { addPlace, formatCo2, removePlace, removeRecent, setHome, setWork, toggleRoute, useFavs } from './favs';
 import { PlacePicker } from './journey';
 import { recentRoutes, useIssues, usePlans } from './plans';
 
-const badge = (data: Data, id: string) => { const r = data.routes.get(id); return r?.via[0] ? data.hubs.get(r.via[0])!.colour! : NEUTRAL; };
+const badge = (data: Data, id: string) => tone(routeColour(data, id));
 const ago = (t: number) => { const m = Math.round((Date.now() - t) / 60000); return m < 60 ? `${Math.max(1, m)} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
 
 /** "Set Home" / "Set Work" picker shown in place of the panel. */

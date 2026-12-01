@@ -7,7 +7,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cachePath } from './lib/http.ts';
 import { RAIL_MODES } from './fetch.ts';
-import { assignColours } from './lib/palette.ts';
+import { assignColours, assignPale } from './lib/palette.ts';
+import { BUS_NEUTRAL } from '../src/lib/busPalette.ts';
 import { distM, project } from './lib/geo.ts';
 import { MIN_SEP, PHONE_WIDTH_PX, minMajorSep, spreadMajors } from './lib/spread.ts';
 import { cleanName } from '../src/lib/names.ts';
@@ -327,6 +328,18 @@ function main() {
     centre,
     override.colours,
   );
+  // Pale bus palette (issue #3): seven calm colours replace the area colours, chosen so
+  // majors next to each other along a route never look alike. Area families stay for grouping.
+  {
+    const ids = new Set(majors.map((h) => h.id));
+    const adjacent = routes.flatMap((r) => {
+      const v = r.path.filter((h: string) => ids.has(h)).filter((h: string, i: number, a: string[]) => i === 0 || a[i - 1] !== h);
+      return v.slice(1).map((x: string, i: number) => [v[i], x] as [string, string]);
+    });
+    const pale = assignPale(majors.map((h) => ({ id: h.id, lat: h.lat, lon: h.lon })), adjacent, override.paleColours);
+    for (const [id, c] of pale.colours) colourResult.colours.set(id, c);
+    console.log(`pale palette: ${pale.pairs} route-adjacent pairs, ${pale.same.length} share a colour, ${pale.lookAlike.length} look alike, ${pale.cvdAlike.length} alike to colour-blind riders`);
+  }
 
   // ---- output
   mkdirSync(OUT, { recursive: true });
@@ -366,8 +379,8 @@ function main() {
   // every stop (both directions) with its hub, for the live map and Nearby badges
   const usedHubIds = new Set(hubOut.map((h) => h.id));
   // Stop marker colour: the colour of the nearest major station along any route through
-  // the stop (by stops travelled). Stops on routes with no major station are red.
-  const STOP_FALLBACK = '#C9362A';
+  // the stop (by stops travelled). Stops on routes with no major station are pale grey.
+  const STOP_FALLBACK = BUS_NEUTRAL;
   const nearestMajor = new Map<string, { d: number; c: string }>();
   for (const r of routeOut) {
     const majIdx = r.path.map((h, i) => (majorSet.has(h) ? i : -1)).filter((i) => i >= 0);
@@ -396,14 +409,10 @@ function main() {
   console.log(`\nroutes: ${routeOut.length} (${routeOut.filter((r) => r.night).length} night, ${routeOut.filter((r) => r.school).length} school)`);
   console.log(`stops: ${stops.size}  hubs: ${hubOut.length}  rail-linked hubs: ${hubOut.filter((h) => h.rail).length}`);
   console.log(`majors: ${majors.length}  (rail≥${MAJOR_RAIL_MIN} or any≥${MAJOR_ANY_MIN}; overrides +${override.add.length} −${override.remove.length})`);
-  console.log(`colour check: min neighbour ΔE = ${(colourResult.minNeighbour * 100).toFixed(1)} (target ${colourResult.threshold * 100}), worst pair: ${colourResult.worstPair.join(' / ')}`);
   {
     const ms = hubOut.filter((h) => h.major);
     console.log(`layout: min major separation ${minMajorSep(ms).toFixed(1)} units (needs ≥ ${MIN_SEP.toFixed(1)} for no overlap at Fit on a ${PHONE_WIDTH_PX} px phone)`);
-    console.log(`colour pairs within 3 km: ${colourResult.pairCount}, under ΔE ${colourResult.threshold * 100}: ${colourResult.violations.length}`);
   }
-console.log(`white route numbers: min ${colourResult.minContrast.toFixed(2)}:1 (need 4.5)`);
-  console.log(`colour-blind (protan/deutan/tritan): min neighbour ΔE ${(colourResult.minCvd * 100).toFixed(1)} (target 7), ${colourResult.cvdViolations.length} pairs under`);
   const byArea = new Map<string, typeof review>();
   for (const m of review) (byArea.get(m.area!) ?? byArea.set(m.area!, []).get(m.area!)!).push(m);
   for (const [area, list] of byArea) {
@@ -423,11 +432,11 @@ console.log(`white route numbers: min ${colourResult.minContrast.toFixed(2)}:1 (
   console.log('\n' + report.join('\n'));
 }
 
-function loadOverride(): { add: string[]; remove: string[]; colours: Record<string, string> } {
+function loadOverride(): { add: string[]; remove: string[]; colours: Record<string, string>; paleColours: Record<string, string> } {
   const f = join(here, 'majors.override.json');
-  if (!existsSync(f)) return { add: [], remove: [], colours: {} };
+  if (!existsSync(f)) return { add: [], remove: [], colours: {}, paleColours: {} };
   const o = JSON.parse(readFileSync(f, 'utf8'));
-  return { add: o.add ?? [], remove: o.remove ?? [], colours: o.colours ?? {} };
+  return { add: o.add ?? [], remove: o.remove ?? [], colours: o.colours ?? {}, paleColours: o.paleColours ?? {} };
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/&/g, 'and').replace(/['’.]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

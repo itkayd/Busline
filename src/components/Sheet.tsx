@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Drawer } from 'vaul';
 import { X } from 'lucide-react';
-import { colourAt, routeSort, type Data, type Hub, type Route } from '../lib/data';
+import { colourAt, routeSort, tone, type Data, type Hub, type Route } from '../lib/data';
 import { modeLabels } from '../lib/modes';
 import { useMedia } from '../lib/useMedia';
 import { useStore } from '../store/store';
@@ -18,14 +18,14 @@ function RouteRow({ r, hub, data }: { r: Route; hub: Hub; data: Data }) {
   return (
     <div className="row" data-active={route === r.id}>
       <button className="rowmain" aria-pressed={route === r.id} onClick={() => toggleRoute(r.id)}>
-        <span className="badge" style={{ background: colourAt(r, hub.id, data.hubs) }}>{r.id}</span>
+        <span className="badge" style={{ background: tone(colourAt(r, hub.id, data.hubs)) }}>{r.id}</span>
         <span className="termini">{r.a} ↔ {r.b}</span>
       </button>
       {r.via.length > 0 && (
         <div className="chain">
           {shown.map((v, i) => {
             const m = data.hubs.get(v)!;
-            return <span key={v + i}><i style={{ background: m.colour }} />{m.name}{i < shown.length - 1 || (!open && more > 0) ? ' →' : ''}</span>;
+            return <span key={v + i}><i style={{ background: tone(m.colour!) }} />{m.name}{i < shown.length - 1 || (!open && more > 0) ? ' →' : ''}</span>;
           })}
           {more > 0 && (
             <button className="more" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -58,7 +58,7 @@ function Header({ hub, count, titleAs: Title }: { hub: Hub; count: number; title
   const { selectStation, toggleRoute } = useStore();
   return (
     <header className="sheethead">
-      <span className={`disc${hub.major ? '' : ' minor'}`} style={{ background: hub.colour }} />
+      <span className={`disc${hub.major ? '' : ' minor'}`} style={{ background: hub.colour && tone(hub.colour) }} />
       <div className="sheettitle">
         <Title className="h2">{hub.name}</Title>
         <div className="sub">

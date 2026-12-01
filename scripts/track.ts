@@ -354,6 +354,53 @@ async function main() {
   writeFileSync(join(OUT, 'track.json'), JSON.stringify(out));
   const kb = Math.round(JSON.stringify(out).length / 1024);
   console.log(`track: ${hops.size} hops — ${count.tfl} TfL lines, ${count.tiles} rail map, ${count.straight} left straight (${kb} KB)`);
+  writeRailMap(net, out);
+}
+
+/**
+ * public/data/rail.json: trains and trams for the live map (issue #9).
+ *   lines:    { <line id>: [encoded polyline, ...] }   one per hop, on the real track where known
+ *   stations: [[name, lat, lon, ids[], lines[], modes[]], ...]   stops grouped by name within 300 m
+ */
+function writeRailMap(net: any, track: Record<string, string>) {
+  const st = net.stops;
+  const at = (i: number): Pt => [st.lon[i], st.lat[i]];
+  const lines: Record<string, Set<string>> = {};
+  const hopPath = new Map<string, string>();
+  interface Station { name: string; lat: number; lon: number; n: number; ids: Set<string>; lines: Set<string>; modes: Set<string> }
+  const stations: Station[] = [];
+  const byName = new Map<string, Station[]>();
+  const station = (i: number) => {
+    const name = st.name[i] as string, p = at(i);
+    let s = (byName.get(name) ?? []).find((x) => metres([x.lon, x.lat], p) < 300);
+    if (!s) {
+      s = { name, lat: 0, lon: 0, n: 0, ids: new Set(), lines: new Set(), modes: new Set() };
+      stations.push(s);
+      (byName.get(name) ?? byName.set(name, []).get(name)!).push(s);
+    }
+    if (!s.ids.has(st.id[i])) { s.lat = (s.lat * s.n + p[1]) / (s.n + 1); s.lon = (s.lon * s.n + p[0]) / (s.n + 1); s.n++; }
+    s.ids.add(st.id[i]);
+    return s;
+  };
+  for (const p of net.patterns) {
+    if (!p.m) continue;
+    const set = lines[p.r] ?? (lines[p.r] = new Set());
+    p.s.forEach((i: number) => { const s = station(i); s.lines.add(p.r); s.modes.add(p.m); });
+    for (let k = 1; k < p.s.length; k++) {
+      let a = p.s[k - 1], b = p.s[k];
+      if (st.id[a] > st.id[b]) [a, b] = [b, a];
+      const key = `${st.id[a]}|${st.id[b]}`;
+      if (!hopPath.has(key)) hopPath.set(key, track[key] ?? encode([at(a), at(b)]));
+      set.add(key);
+    }
+  }
+  const r5 = (x: number) => Math.round(x * 1e5) / 1e5;
+  const json = JSON.stringify({
+    lines: Object.fromEntries(Object.entries(lines).map(([id, keys]) => [id, [...keys].map((k) => hopPath.get(k)!)])),
+    stations: stations.map((s) => [s.name, r5(s.lat), r5(s.lon), [...s.ids], [...s.lines], [...s.modes]]),
+  });
+  writeFileSync(join(OUT, 'rail.json'), json);
+  console.log(`rail map: ${Object.keys(lines).length} lines, ${stations.length} stations (${Math.round(json.length / 1024)} KB)`);
 }
 
 main().catch((e) => { console.error(e); process.exit(1); });

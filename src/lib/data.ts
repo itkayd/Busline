@@ -1,5 +1,7 @@
 import { railMeta } from './lines';
-import { NEUTRAL, mix } from './colour';
+import { mix } from './colour';
+import { BUS_NEUTRAL, busInk, isBusDark, tone } from './busPalette';
+export { tone } from './busPalette';
 
 export interface Hub {
   id: string; name: string; lat: number; lon: number; x: number; y: number;
@@ -33,7 +35,7 @@ export async function loadData(): Promise<Data> {
 export function pathColours(route: Route, hubs: Map<string, Hub>): string[] {
   const p = route.path;
   const majorIdx = p.map((id, i) => (hubs.get(id)?.major ? i : -1)).filter((i) => i >= 0);
-  if (!majorIdx.length) return p.map(() => NEUTRAL);
+  if (!majorIdx.length) return p.map(() => BUS_NEUTRAL);
   return p.map((_, i) => {
     let before = -1, after = -1;
     for (const m of majorIdx) { if (m <= i) before = m; if (m >= i && after < 0) after = m; }
@@ -50,7 +52,7 @@ export function colourAt(route: Route, hubId: string, hubs: Map<string, Hub>): s
   if (h?.major) return h.colour!;
   const i = route.path.indexOf(hubId);
   const cols = pathColours(route, hubs);
-  return i >= 0 ? cols[i] : (route.via[0] ? hubs.get(route.via[0])!.colour! : NEUTRAL);
+  return i >= 0 ? cols[i] : (route.via[0] ? hubs.get(route.via[0])!.colour! : BUS_NEUTRAL);
 }
 
 export function routeSort(a: string, b: string) {
@@ -64,10 +66,16 @@ export const TRAM_COLOUR = '#2F7A22';
 export const isTram = (id: string | null | undefined) => (id ?? '').toUpperCase() === TRAM_ID;
 export const lineLabel = (id: string) => (isTram(id) ? 'Tram' : railMeta(id)?.short ?? id);
 
-/** Badge colours for any line: Busline colours for buses, TfL colours for trains and trams. */
-export function badgeStyle(data: Data, id: string): { background: string; color?: string } {
+/** A route's own colour (light palette, as stored): its first major station's. */
+export const routeColour = (data: Data, id: string) => {
+  const r = data.routes.get(id);
+  return r?.via[0] ? data.hubs.get(r.via[0])!.colour! : BUS_NEUTRAL;
+};
+
+/** Badge colours for any line: pale Busline colours with dark numbers for buses (in the
+ *  current theme), official TfL colours for trains and trams. */
+export function badgeStyle(data: Data, id: string): { background: string; color: string } {
   const rm = railMeta(id);
   if (rm) return { background: rm.colour, color: rm.ink };
-  const r = data.routes.get(id);
-  return { background: r?.via[0] ? data.hubs.get(r.via[0])!.colour! : NEUTRAL };
+  return { background: tone(routeColour(data, id)), color: busInk(isBusDark()) };
 }

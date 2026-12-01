@@ -9,6 +9,7 @@ import { formatModes } from '../src/lib/modes.ts';
 import { MAP_BG_LIGHT, NEUTRAL, VISIONS, contrast, deltaOk, hexToRgb, rgbToOklab, simulate } from '../src/lib/colour.ts';
 import { TRAM_COLOUR } from '../src/lib/data.ts';
 import { MIN_SEP } from './lib/spread.ts';
+import { BUS_INK, BUS_INK_DARK, BUS_PALETTE, BUS_PALETTE_DARK, busLine, busTone } from '../src/lib/busPalette.ts';
 import { distM } from './lib/geo.ts';
 
 const dir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data');
@@ -52,33 +53,49 @@ test('no two major markers overlap at Fit on a 390 px phone', () => {
   assert.ok(worst >= MIN_SEP - 0.2, `closest majors ${pair}: ${worst.toFixed(1)} < ${MIN_SEP.toFixed(1)}`);
 });
 
-test('neighbouring majors (≤ 3 km) look clearly different (OKLab ΔE ≥ 7)', () => {
-  const bad: string[] = [];
-  for (let i = 0; i < majors.length; i++)
-    for (let j = i + 1; j < majors.length; j++)
-      if (distM(majors[i], majors[j]) <= 3000 && deltaOk(majors[i].colour, majors[j].colour) < 0.07)
-        bad.push(`${majors[i].name}/${majors[j].name}`);
+// ---------------------------------------------------------------- pale bus palette (issue #3)
+const lineColours: string[] = [...new Set<string>(JSON.parse(readFileSync(join(dir, 'lines.json'), 'utf8')).features
+  .filter((f: any) => f.properties.m === 1).map((f: any) => f.properties.c))];
+const stopColours: string[] = [...new Set<string>(JSON.parse(readFileSync(join(dir, 'stops.json'), 'utf8')).map((s: any[]) => s[4]))];
+const adjacentMajors = [...new Set(routes.flatMap((r) => (r.via as string[]).slice(1).map((v, i) => [r.via[i], v].sort().join('|'))))]
+  .filter((p) => { const [a, b] = p.split('|'); return a !== b; });
+
+test('every major station uses the pale bus palette', () => {
+  for (const m of majors) assert.ok(BUS_PALETTE.includes(m.colour), `${m.name} ${m.colour}`);
+  for (const c of stopColours) assert.ok(BUS_PALETTE.includes(c), `stop colour ${c}`);
+});
+
+test('majors next to each other along a route never look alike (same colour, or ΔE < 3.5)', () => {
+  const bad = adjacentMajors.filter((p) => { const [a, b] = p.split('|'); return deltaOk(hubById.get(a).colour, hubById.get(b).colour) < 0.035; });
   assert.deepEqual(bad, []);
 });
 
-test('colour-blind riders: no two neighbouring majors look the same (ΔE ≥ 4 with protanopia, deuteranopia, tritanopia)', () => {
-  const bad: string[] = [];
-  for (let i = 0; i < majors.length; i++)
-    for (let j = i + 1; j < majors.length; j++) {
-      if (distM(majors[i], majors[j]) > 3000) continue;
-      for (const v of VISIONS) if (deltaOk(simulate(majors[i].colour, v), simulate(majors[j].colour, v)) < 0.04) bad.push(`${v}: ${majors[i].name}/${majors[j].name}`);
-    }
-  assert.deepEqual(bad, []);
+test('colour-blind riders: route-adjacent majors that look alike stay rare', () => {
+  // pale colours differ mostly by hue, which colour-blind riders lose; the route number
+  // on every badge carries the meaning. Guard against it getting worse (40 of 348 today).
+  const alike = adjacentMajors.filter((p) => {
+    const [a, b] = p.split('|');
+    return Math.min(...VISIONS.map((v) => deltaOk(simulate(hubById.get(a).colour, v), simulate(hubById.get(b).colour, v)))) < 0.02;
+  });
+  assert.ok(alike.length <= adjacentMajors.length * 0.13, `${alike.length} of ${adjacentMajors.length}`);
 });
 
-test('white route numbers are readable on every route colour (WCAG AA 4.5:1), and colours are soft', () => {
-  for (const m of majors) {
-    assert.ok(contrast(m.colour, '#FFFFFF') >= 4.5, `${m.name} ${m.colour} white text`);
-    assert.ok(contrast(m.colour, MAP_BG_LIGHT) >= 3, `${m.name} on the light map`);
-    const [, a, b] = rgbToOklab(hexToRgb(m.colour));
-    assert.ok(Math.hypot(a, b) <= 0.19, `${m.name} ${m.colour} is too saturated`);
+test('dark route numbers are readable on every bus colour, light and dark (WCAG AA 4.5:1)', () => {
+  for (const c of [...new Set([...BUS_PALETTE, ...lineColours, ...stopColours])]) {
+    assert.ok(contrast(c, BUS_INK) >= 4.5, `${c} light`);
+    assert.ok(contrast(busTone(c, true), BUS_INK_DARK) >= 4.5, `${c} dark → ${busTone(c, true)}`);
   }
   for (const c of [NEUTRAL, TRAM_COLOUR, '#C9362A', '#1F62D3']) assert.ok(contrast(c, '#FFFFFF') >= 4.5, `${c} white text`);
+});
+
+test('no bus colour looks like a tube, train or tram colour (OKLab ΔE ≥ 5)', async () => {
+  const { RAIL } = await import('../src/lib/lines.ts');
+  const rail = [...Object.values(RAIL).map((m) => [m.name, m.colour]), ['tram', TRAM_COLOUR]];
+  const bad: string[] = [];
+  for (const c of new Set([...BUS_PALETTE, ...lineColours]))
+    for (const dark of [false, true]) for (const shown of [busTone(c, dark), busLine(c, dark)])
+      for (const [n, rc] of rail) if (deltaOk(shown, rc) < 0.05) bad.push(`${c} (${dark ? 'dark' : 'light'} ${shown}) ~ ${n} ${rc}`);
+  assert.deepEqual(bad, []);
 });
 
 test('every train, tram and Overground badge is readable (WCAG AA 4.5:1)', async () => {

@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Drawer } from 'vaul';
 import { Bus, Clock, MapPin, Navigation, Search, TrainFront, TramFront, X } from 'lucide-react';
-import { NEUTRAL } from '../lib/colour';
-import { colourAt, isTram, lineLabel, routeSort, TRAM_COLOUR, type Data } from '../lib/data';
+import { colourAt, isTram, lineLabel, routeColour, routeSort, tone, TRAM_COLOUR, type Data } from '../lib/data';
 import { useStore } from '../store/store';
 import { distM, type Arrival, type LatLon, type LocState, type NearbyStation, type NearbyStop } from './api';
 import { loadRouteDetail, PlaceScreen, RouteScreen, VehicleScreen, useOperator, type RouteDetail } from './screens';
@@ -10,7 +9,7 @@ import { JourneyScreen } from './journey';
 import { warmPlanner } from '../router/client';
 import { HomeExtras, UpdatesScreen } from './home';
 import { PlacesScreen, QuickPanel, QuickShortcuts, RoutesScreen } from './quick';
-import { LineStatusStrip, StationsNearby } from './stations';
+import { LineStatusStrip, StationCard, StationScreen, StationsNearby, useStationArrivals } from './stations';
 import { loadPlans } from './plans';
 
 const HEADER_PX = 0; // no app header on the live map
@@ -57,7 +56,7 @@ export function buildCards(data: Data, stopHub: Map<string, string>, pos: LatLon
     rows.sort((a, b) => (a.etas[0] ?? 1e9) - (b.etas[0] ?? 1e9));
     const route = data.routes.get(line);
     const hub = stopHub.get(rows[0].stop.id);
-    const colour = isTram(line) ? TRAM_COLOUR : route && hub ? colourAt(route, hub, data.hubs) : route?.via[0] ? data.hubs.get(route.via[0])!.colour! : NEUTRAL;
+    const colour = isTram(line) ? TRAM_COLOUR : tone(route && hub ? colourAt(route, hub, data.hubs) : routeColour(data, line));
     const served = stops.filter((s) => s.lines.includes(line)).sort((a, b) => dist.get(a.id)! - dist.get(b.id)!);
     cards.push({ line, colour, rows: rows.slice(0, 2), nearest: Math.min(...rows.map((r) => dist.get(r.stop.id) ?? 1e9)), live: arrivals !== null, stops: served });
   }
@@ -135,7 +134,7 @@ export function CardView({ card }: { card: Card }) {
   return (
     <article className={`ncard${active ? ' active' : ''}`}>
       <button className="ncard-head" onClick={() => openRoute(card.line, card.rows[0]?.dir || undefined)} aria-label={`Route ${card.line}: stops and connections`}>
-        {isTram(card.line) ? <TramFront size={22} style={{ color: card.colour }} aria-hidden="true" /> : <Bus size={22} style={{ color: card.colour }} aria-hidden="true" />}
+        {isTram(card.line) ? <TramFront size={22} style={{ color: card.colour }} aria-hidden="true" /> : <Bus size={22} className="busicon" aria-hidden="true" />}
         <span className={`nbadge${isTram(card.line) ? ' tram' : ''}`} style={{ background: card.colour }}>{lineLabel(card.line)}</span>
         {operator && <span className="opname">{operator}</span>}
       </button>
@@ -180,7 +179,7 @@ function SearchResults({ data, q, onPick }: { data: Data; q: string; onPick: () 
         </button>
       )}
       {routes.map((r) => {
-        const c = r.via[0] ? data.hubs.get(r.via[0])!.colour! : NEUTRAL;
+        const c = tone(routeColour(data, r.id));
         return (
           <button key={r.id} className="result" onClick={() => { openRoute(r.id); onPick(); }}>
             <span className="nbadge" style={{ background: c }}>{r.id}</span>
@@ -191,12 +190,12 @@ function SearchResults({ data, q, onPick }: { data: Data; q: string; onPick: () 
       {places.map((h) => (
         <div key={h.id} className="result-wrap">
         <button className="result" onClick={() => { openPlace(h.id); onPick(); }}>
-          <span className="pdot" style={{ background: h.major ? h.colour : 'var(--surface)', boxShadow: h.major ? undefined : 'inset 0 0 0 3px #8A9692' }} />
+          <span className="pdot" style={{ background: h.major && h.colour ? tone(h.colour) : 'var(--surface)', boxShadow: h.major ? undefined : 'inset 0 0 0 3px #8A9692' }} />
           <span className="result-text">{h.name}
             <span className="rbadges">
               {h.routes.filter((r) => !/^6\d\d$/.test(r)).slice(0, 7).map((r) => {
                 const route = data.routes.get(r);
-                return <span key={r} className="cbadge" style={{ background: route ? colourAt(route, h.id, data.hubs) : NEUTRAL }}>{r}</span>;
+                return <span key={r} className="cbadge" style={{ background: tone(route ? colourAt(route, h.id, data.hubs) : routeColour(data, r)) }}>{r}</span>;
               })}
               {h.routes.length > 7 && <small>+{h.routes.length - 7}</small>}
             </span>
@@ -243,7 +242,7 @@ export function NearbySheet({ data, stopHub, pos, locState, stops, stations, err
       <Drawer.Portal>
         <Drawer.Content className="nsheet" style={{ height: vh - HEADER_PX - 64 }} aria-describedby={undefined}>
           <Drawer.Handle className="handle" />
-          {top.type !== 'nearby' && <Drawer.Title className="sr-only">{top.type === 'route' ? `Route ${top.id}` : top.type === 'journey' ? 'Journey' : top.type === 'updates' ? 'Service updates' : top.type === 'vehicle' ? `Bus ${top.id}` : top.type === 'routes' ? 'All routes' : top.type === 'places' ? 'Your places' : 'Stop'}</Drawer.Title>}
+          {top.type !== 'nearby' && <Drawer.Title className="sr-only">{top.type === 'route' ? `Route ${top.id}` : top.type === 'journey' ? 'Journey' : top.type === 'updates' ? 'Service updates' : top.type === 'vehicle' ? `Bus ${top.id}` : top.type === 'routes' ? 'All routes' : top.type === 'places' ? 'Your places' : top.type === 'station' ? `${top.st.name} departures` : 'Stop'}</Drawer.Title>}
           {top.type === 'route' && <RouteScreen key={`r-${top.id}-${stack.length}`} data={data} stopHub={stopHub} id={top.id} dir={top.dir} focusHub={top.focusHub} />}
           {top.type === 'journey' && <JourneyScreen key={`j-${stack.length}`} data={data} pos={pos} to={top.to} plan={top.planId ? loadPlans().find((x) => x.id === top.planId) : undefined} />}
           {top.type === 'updates' && <UpdatesScreen data={data} nearbyLines={nearbyLines} />}
@@ -251,6 +250,7 @@ export function NearbySheet({ data, stopHub, pos, locState, stops, stations, err
           {top.type === 'vehicle' && <VehicleScreen key={`v-${top.id}`} data={data} stopHub={stopHub} id={top.id} line={top.line} />}
           {top.type === 'routes' && <RoutesScreen key={`rs-${stack.length}`} data={data} filter={top.filter} />}
           {top.type === 'places' && <PlacesScreen data={data} />}
+          {top.type === 'station' && <StationScreen key={`s-${top.st.name}-${stack.length}`} st={top.st} />}
           {top.type === 'nearby' && <>
           <div className="nsearch">
             <Search size={20} aria-hidden="true" />
@@ -276,18 +276,18 @@ export function NearbySheet({ data, stopHub, pos, locState, stops, stations, err
                   <p className="notice"><MapPin size={16} aria-hidden="true" />
                     {locState === 'outside' ? 'You’re outside London, so this shows Trafalgar Square.'
                       : locState === 'slow' ? 'Still finding your location, so this shows Trafalgar Square for now.'
-                      : 'Location is off, so this shows Trafalgar Square. Allow location in your browser settings to see buses near you.'}
+                      : 'Location is off, so this shows Trafalgar Square. Allow location in your browser settings to see buses and trains near you.'}
                   </p>
                 )}
                 {error && (
                   <div className="notice errbox">
-                    <span>Couldn’t load nearby stops: {error}.</span>
+                    <span>Couldn’t load stops and stations near you: {error}.</span>
                     <button className="retry" onClick={retry}>Retry</button>
                   </div>
                 )}
                 {!stops && !error && (
                   <div className="skelwrap" role="status" aria-live="polite">
-                    <h4 className="sec">{pos ? 'Finding buses near you' : 'Finding where you are'}<span className="skeldots" aria-hidden="true"><i /><i /><i /></span></h4>
+                    <h4 className="sec">{pos ? 'Finding stops and stations near you' : 'Finding where you are'}<span className="skeldots" aria-hidden="true"><i /><i /><i /></span></h4>
                     {[0, 1, 2].map((k) => <div key={k} className="skelcard" aria-hidden="true"><span className="sk-badge" /><span className="sk-lines"><span /><span /></span><span className="sk-time" /></div>)}
                   </div>
                 )}
@@ -303,19 +303,23 @@ export function NearbySheet({ data, stopHub, pos, locState, stops, stations, err
                   </div>
                 )}
                 <HomeExtras data={data} nearbyLines={nearbyLines} />
-                {show !== 'train' && <>
+                {show === 'all' && stops && (
+                  <NearYou cards={allBuses ? cards : cards.slice(0, 4)} stations={stations.slice(0, 3)} render={(c) => <CardView key={c.line} card={c} />} />
+                )}
+                {show === 'all' && cards.length > 4 && (
+                  <button className="showall" onClick={() => setAllBuses(!allBuses)}>{allBuses ? 'Show fewer buses' : `Show all ${cards.length} buses near you`}</button>
+                )}
+                {show === 'all' && stops && !stops.length && !stations.length && <p className="empty">No stops or stations near you.</p>}
+                {show === 'bus' && <>
                   {stops && !stops.length && <p className="empty">No bus stops within 400 m.</p>}
                   {cards.length > 0 && <h4 className="sec"><Bus size={15} aria-hidden="true" /> Buses near you</h4>}
-                  {(show === 'all' && !allBuses ? cards.slice(0, 4) : cards).map((c) => <CardView key={c.line} card={c} />)}
-                  {show === 'all' && cards.length > 4 && (
-                    <button className="showall" onClick={() => setAllBuses(!allBuses)}>{allBuses ? 'Show fewer buses' : `Show all ${cards.length} buses near you`}</button>
-                  )}
+                  {cards.map((c) => <CardView key={c.line} card={c} />)}
                 </>}
-                {show !== 'bus' && <>
-                  <StationsNearby stations={stations} limit={show === 'train' ? 4 : 2} />
-                  {stops && !stations.length && show === 'train' && <p className="empty">No train stations within 800 m. Plan a journey and Busline will find the nearest one worth walking to.</p>}
-                  {stops && <LineStatusStrip />}
+                {show === 'train' && <>
+                  <StationsNearby stations={stations} limit={4} />
+                  {stops && !stations.length && <p className="empty">No train stations within 800 m. Plan a journey and Busline will find the nearest one worth walking to.</p>}
                 </>}
+                {show !== 'bus' && stops && <LineStatusStrip />}
                 <QuickPanel data={data} nearbyLines={nearbyLines} />
               </>
             )}
@@ -324,5 +328,21 @@ export function NearbySheet({ data, stopHub, pos, locState, stops, stations, err
         </Drawer.Content>
       </Drawer.Portal>
     </Drawer.Root>
+  );
+}
+
+/** "Near you": buses and trains in one list, nearest first (issue #9). */
+function NearYou<C extends { line: string; nearest: number }>({ cards, stations, render }: { cards: C[]; stations: NearbyStation[]; render: (c: C) => JSX.Element }) {
+  const arrivals = useStationArrivals(stations);
+  const items = [
+    ...cards.map((c) => ({ d: c.nearest, el: render(c) })),
+    ...stations.map((st) => ({ d: st.distance, el: <StationCard key={`st-${st.name}`} st={st} arrivals={arrivals} /> })),
+  ].sort((a, b) => a.d - b.d);
+  if (!items.length) return null;
+  return (
+    <section className="qsec" aria-label="Buses and trains near you">
+      <h4 className="sec"><MapPin size={15} aria-hidden="true" /> Near you</h4>
+      {items.map((x) => x.el)}
+    </section>
   );
 }

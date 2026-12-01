@@ -2,12 +2,15 @@
 //   • StationsNearby: stations within 800 m with live departures, platforms and status
 //     (Tube, DLR, Overground, Elizabeth line; National Rail when the live boards are set up)
 //   • LineStatusStrip: Tube, DLR, Overground and Elizabeth line status at a glance
-import { useMemo, useState } from 'react';
-import { CircleAlert, CircleCheck, TrainFront, TrainFrontTunnel } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronRight, CircleAlert, CircleCheck, TrainFront, TrainFrontTunnel } from 'lucide-react';
 import { RAIL, railMeta, type LineMeta } from '../lib/lines';
 import { useArrivals, type Arrival, type NearbyStation } from './api';
 import { LiveIcon } from './NearbySheet';
 import { issueKind, useIssues } from './plans';
+import { Header } from './screens';
+import { loadRailData, stationsNear } from '../lib/rail';
+import { useStore, type StationRef } from '../store/store';
 
 const fmt = (s: number) => (s < 60 ? 'Due' : `${Math.floor(s / 60)}`);
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' });
@@ -20,13 +23,13 @@ const platShort = (p: string) => `Plat. ${p.replace(/^.*Platform\s*/i, '')}`;
 
 interface Row { line: LineMeta; platform: string | null; dest: string; etas: number[]; status: string | null; sched: string | null; /** shown greyed: cancelled or not stopping here */ grey?: string }
 
-function rowsFor(st: NearbyStation, arrivals: Arrival[]): Row[] {
+function rowsFor(st: StationRef, arrivals: Arrival[], trams = false): Row[] {
   const ids = new Set(st.ids);
   const groups = new Map<string, Row>();
   for (const a of arrivals) {
     if (!ids.has(a.stop)) continue;
     const line = railMeta(a.line);
-    if (!line || line.mode === 'tram') continue;
+    if (!line || (line.mode === 'tram' && !trams)) continue;
     // never hide a train people can see on the board: show it greyed, with why
     if (a.status === 'Cancelled' || a.status === 'Not stopping') {
       groups.set(`x|${a.line}|${a.dest}|${a.sched ?? a.at}`, { line, platform: a.platform ?? null, dest: a.dest, etas: [a.eta], status: a.status, sched: a.sched ?? null, grey: a.status === 'Cancelled' ? 'Cancelled' : 'Doesn’t stop here' });
@@ -40,19 +43,35 @@ function rowsFor(st: NearbyStation, arrivals: Arrival[]): Row[] {
   return [...groups.values()].sort((a, b) => a.etas[0] - b.etas[0]);
 }
 
-function StationCard({ st, arrivals }: { st: NearbyStation; arrivals: Arrival[] | null }) {
+/** Live departures for some stations (with the per-line feeds they need for platforms). */
+export function useStationArrivals(list: StationRef[]) {
+  const ids = list.flatMap((s) => s.ids).slice(0, 12);
+  const lines = useMemo(() => [...new Set(needsLines(list.flatMap((s) => s.lines)))].slice(0, 8), [list]);
+  return useArrivals(ids, ids.length > 0, lines).arrivals;
+}
+
+/** A station and its next departures. Tap the name for the full board.
+ *  `board`: the full departure board (station screen). */
+export function StationCard({ st, arrivals, board = false }: { st: StationRef; arrivals: Arrival[] | null; board?: boolean }) {
   const [more, setMore] = useState(false);
-  const rows = rowsFor(st, arrivals ?? []);
-  const lines = st.lines.map((l) => railMeta(l)).filter((x): x is LineMeta => !!x && x.mode !== 'tram');
+  const openStation = useStore((x) => x.openStation);
+  // trams show on Nearby as their own cards; at a station (or a tram stop) they're on its board
+  const trams = board || st.lines.every((l) => railMeta(l)?.mode === 'tram');
+  const rows = rowsFor(st, arrivals ?? [], trams);
+  const lines = st.lines.map((l) => railMeta(l)).filter((x): x is LineMeta => !!x && (trams || x.mode !== 'tram'));
   const nrOnly = lines.length > 0 && lines.every((l) => l.mode === 'national-rail');
   const Icon = st.modes.includes('tube') ? TrainFrontTunnel : TrainFront;
-  const shown = more ? rows.slice(0, 10) : rows.slice(0, 4);
+  const shown = board ? rows.slice(0, 16) : more ? rows.slice(0, 10) : rows.slice(0, 4);
+  const walk = st.distance !== undefined ? <small>{Math.max(1, Math.round(st.distance / 80))} min walk<span className="dot" aria-hidden="true" />{st.distance} m</small> : <small>{lines.map((l) => l.name).join(', ')}</small>;
   return (
     <article className="stcard">
-      <div className="st-head">
-        <span className="st-ico"><Icon size={19} aria-hidden="true" /></span>
-        <span className="st-name"><b>{st.name}</b><small>{Math.max(1, Math.round(st.distance / 80))} min walk<span className="dot" aria-hidden="true" />{st.distance} m</small></span>
-      </div>
+      {board ? null : (
+        <button className="st-head" onClick={() => openStation({ ids: st.ids, name: st.name, lat: st.lat, lon: st.lon, lines: st.lines, modes: st.modes, distance: st.distance })} aria-label={`${st.name}: departure board`}>
+          <span className="st-ico"><Icon size={19} aria-hidden="true" /></span>
+          <span className="st-name"><b>{st.name}</b>{walk}</span>
+          <ChevronRight size={18} className="st-go" aria-hidden="true" />
+        </button>
+      )}
       <div className="st-lines" aria-label="Lines">
         {lines.map((l) => <span key={l.id} className="cbadge rail" style={{ background: l.colour, color: l.ink }}>{l.short}</span>)}
       </div>
@@ -69,7 +88,7 @@ function StationCard({ st, arrivals }: { st: NearbyStation; arrivals: Arrival[] 
           </span>
         </div>
       ))}
-      {rows.length > 4 && <button className="st-more" onClick={() => setMore(!more)}>{more ? 'Fewer departures' : `More departures (${Math.min(10, rows.length) - 4})`}</button>}
+      {!board && rows.length > 4 && <button className="st-more" onClick={() => setMore(!more)}>{more ? 'Fewer departures' : `More departures (${Math.min(10, rows.length) - 4})`}</button>}
       {!rows.length && arrivals !== null && (
         <p className="st-note">{nrOnly ? 'National Rail departures and platforms are on the station boards.' : 'No live departures listed right now. Check the boards at the station.'}</p>
       )}
@@ -79,10 +98,8 @@ function StationCard({ st, arrivals }: { st: NearbyStation; arrivals: Arrival[] 
 }
 
 export function StationsNearby({ stations, limit = 3 }: { stations: NearbyStation[]; limit?: number }) {
-  const list = stations.slice(0, limit);
-  const ids = list.flatMap((s) => s.ids).slice(0, 12);
-  const lines = useMemo(() => [...new Set(needsLines(list.flatMap((s) => s.lines)))].slice(0, 8), [list]);
-  const { arrivals } = useArrivals(ids, ids.length > 0, lines);
+  const list = useMemo(() => stations.slice(0, limit), [stations, limit]);
+  const arrivals = useStationArrivals(list);
   if (!list.length) return null;
   return (
     <section className="qsec" aria-label="Trains near you">
@@ -95,14 +112,16 @@ export function StationsNearby({ stations, limit = 3 }: { stations: NearbyStatio
 // ---------------------------------------------------------------- line status
 const STATUS_LINES = Object.values(RAIL).filter((l) => l.mode === 'tube' || l.mode === 'dlr' || l.mode === 'overground' || l.mode === 'elizabeth-line' || l.mode === 'tram');
 
-export function LineStatusStrip() {
-  const ids = useMemo(() => STATUS_LINES.map((l) => l.id), []);
+export function LineStatusStrip({ only }: { only?: string[] } = {}) {
+  const shown = useMemo(() => (only ? STATUS_LINES.filter((l) => only.includes(l.id)) : STATUS_LINES), [only]);
+  const ids = useMemo(() => shown.map((l) => l.id), [shown]);
   const issues = useIssues(ids).filter((i) => i.now);
   const [open, setOpen] = useState<string | null>(null);
   const bad = new Set(issues.map((i) => i.line));
   // lines with problems first, then the usual order
-  const ordered = [...STATUS_LINES].sort((a, b) => Number(bad.has(b.id)) - Number(bad.has(a.id)));
+  const ordered = [...shown].sort((a, b) => Number(bad.has(b.id)) - Number(bad.has(a.id)));
   const sel = open ? issues.filter((i) => i.line === open) : [];
+  if (!shown.length) return null;
   return (
     <section className="qsec" aria-label="Tube and rail status">
       <h4 className="sec"><TrainFrontTunnel size={15} aria-hidden="true" /> Tube &amp; rail status
@@ -130,5 +149,47 @@ export function LineStatusStrip() {
         </div>
       )}
     </section>
+  );
+}
+
+// ---------------------------------------------------------------- a station's departure board
+/** Every departure at a station (never hides a train: cancelled and non-stopping ones are
+ *  greyed with why), its lines and their status. */
+export function StationScreen({ st }: { st: StationRef }) {
+  const back = useStore((x) => x.back);
+  const list = useMemo(() => [st], [st]);
+  const arrivals = useStationArrivals(list);
+  const lines = st.lines.map((l) => railMeta(l)).filter((x): x is LineMeta => !!x);
+  const Icon = st.modes.includes('tube') ? TrainFrontTunnel : TrainFront;
+  return (
+    <>
+      <Header onBack={back}>
+        <span className="st-ico big"><Icon size={22} aria-hidden="true" /></span>
+        <span className="shead-text"><b>{st.name}</b><small>{lines.length} line{lines.length === 1 ? '' : 's'}{st.distance !== undefined ? <><span className="dot" aria-hidden="true" />{Math.max(1, Math.round(st.distance / 80))} min walk</> : null}</small></span>
+      </Header>
+      <div className="nlist" data-vaul-no-drag>
+        <h4 className="sec"><LiveIcon /> Departures</h4>
+        <StationCard st={st} arrivals={arrivals} board />
+        <LineStatusStrip only={st.lines} />
+      </div>
+    </>
+  );
+}
+
+/** Trains at (or right next to) a bus place: its stations' next departures (issue #9). */
+export function TrainsHere({ at }: { at: { lat: number; lon: number } }) {
+  const [near, setNear] = useState<StationRef[]>([]);
+  useEffect(() => {
+    let live = true;
+    loadRailData().then((d) => { if (live) setNear(stationsNear(d.stations, at, 350).slice(0, 2)); }).catch(() => {});
+    return () => { live = false; };
+  }, [at]);
+  const arrivals = useStationArrivals(near);
+  if (!near.length) return null;
+  return (
+    <>
+      <h4 className="sec"><TrainFront size={15} aria-hidden="true" /> Trains here</h4>
+      {near.map((st) => <StationCard key={st.name} st={st} arrivals={arrivals} />)}
+    </>
   );
 }
