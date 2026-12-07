@@ -2,13 +2,13 @@
  {
   "id": "charing-cross",
   "name": "Charing Cross",
-  "routes": 42,
+  "routes": 41,
   "rail": [
    "national-rail",
    "tube"
   ],
   "area": "central",
-  "colour": "#297D0F"
+  "colour": "#E3C3A0"
  },
  {
   "id": "elephant-and-castle",
@@ -19,7 +19,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#7D0D5B"
+  "colour": "#A8C6C0"
  },
  {
   "id": "aldwych-drury-lane",
@@ -27,18 +27,18 @@
   "routes": 33,
   "rail": [],
   "area": "central",
-  "colour": "#8B57BE"
+  "colour": "#A8C6C0"
  },
  {
   "id": "tottenham-court-road",
   "name": "Tottenham Court Road",
-  "routes": 30,
+  "routes": 31,
   "rail": [
    "elizabeth-line",
    "tube"
   ],
   "area": "central",
-  "colour": "#A13B85"
+  "colour": "#B5C8AE"
  },
  {
   "id": "lambeth-north",
@@ -48,7 +48,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#884360"
+  "colour": "#BEB6D6"
  },
  {
   "id": "lewisham",
@@ -59,38 +59,28 @@
    "national-rail"
   ],
   "area": "east",
-  "colour": "#54167C"
- },
- {
-  "id": "oxford-circus",
-  "name": "Oxford Circus",
-  "routes": 28,
-  "rail": [
-   "tube"
-  ],
-  "area": "central",
-  "colour": "#52226F"
+  "colour": "#BEB6D6"
  },
  {
   "id": "holborn",
   "name": "Holborn",
-  "routes": 26,
+  "routes": 27,
   "rail": [
    "tube"
   ],
   "area": "central",
-  "colour": "#65223B"
+  "colour": "#BEB6D6"
  },
  {
   "id": "east-croydon",
   "name": "East Croydon",
-  "routes": 26,
+  "routes": 25,
   "rail": [
    "national-rail",
    "tram"
   ],
   "area": "south-east",
-  "colour": "#A16336"
+  "colour": "#A8C6C0"
  },
  {
   "id": "marble-arch",
@@ -100,7 +90,17 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#8D1C5F"
+  "colour": "#B5C8AE"
+ },
+ {
+  "id": "hyde-park-corner",
+  "name": "Hyde Park Corner",
+  "routes": 24,
+  "rail": [
+   "tube"
+  ],
+  "area": "central",
+  "colour": "#BEB6D6"
  },
  {
   "id": "west-croydon",
@@ -112,7 +112,7 @@
    "tram"
   ],
   "area": "south-east",
-  "colour": "#00435B"
+  "colour": "#BEB6D6"
  },
  {
   "id": "brixton",
@@ -123,7 +123,7 @@
    "tube"
   ],
   "area": "south-east",
-  "colour": "#377DA2"
+  "colour": "#E3C3A0"
  },
  {
   "id": "victoria",
@@ -134,7 +134,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#9B5C87"
+  "colour": "#C4C2BA"
  },
  {
   "id": "kingston",
@@ -144,17 +144,7 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#5B72AF"
- },
- {
-  "id": "hyde-park-corner",
-  "name": "Hyde Park Corner",
-  "routes": 24,
-  "rail": [
-   "tube"
-  ],
-  "area": "central",
-  "colour": "#2B4600"
+  "colour": "#BEB6D6"
  },
  {
   "id": "monument",
@@ -164,7 +154,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#B84379"
+  "colour": "#E3C3A0"
  },
  {
   "id": "romford",
@@ -176,7 +166,17 @@
    "overground"
   ],
   "area": "east",
-  "colour": "#953C41"
+  "colour": "#A8C6C0"
+ },
+ {
+  "id": "oxford-circus",
+  "name": "Oxford Circus",
+  "routes": 23,
+  "rail": [
+   "tube"
+  ],
+  "area": "central",
+  "colour": "#A9C3D6"
  },
  {
   "id": "stratford",
@@ -191,7 +191,7 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#1156C1"
+  "colour": "#E3C3A0"
  },
  {
   "id": "bromley-north",
@@ -201,28 +201,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#4679A7"
- },
- {
-  "id": "piccadilly-circus",
-  "name": "Piccadilly Circus",
-  "routes": 22,
-  "rail": [
-   "tube"
-  ],
-  "area": "central",
-  "colour": "#202D8F"
- },
- {
-  "id": "peckham-rye",
-  "name": "Peckham Rye",
-  "routes": 22,
-  "rail": [
-   "national-rail",
-   "overground"
-  ],
-  "area": "south-east",
-  "colour": "#68231B"
+  "colour": "#E3C3A0"
  },
  {
   "id": "waterloo",
@@ -233,15 +212,28 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#00633F"
+  "colour": "#E3C3A0"
  },
  {
-  "id": "harrow-bus-station",
-  "name": "Harrow Bus Station",
+  "id": "angel",
+  "name": "Angel",
   "routes": 21,
-  "rail": [],
-  "area": "north-west",
-  "colour": "#1A4824"
+  "rail": [
+   "tube"
+  ],
+  "area": "central",
+  "colour": "#A9C3D6"
+ },
+ {
+  "id": "peckham-rye",
+  "name": "Peckham Rye",
+  "routes": 21,
+  "rail": [
+   "national-rail",
+   "overground"
+  ],
+  "area": "south-east",
+  "colour": "#C4C2BA"
  },
  {
   "id": "woolwich",
@@ -251,7 +243,7 @@
    "elizabeth-line"
   ],
   "area": "east",
-  "colour": "#C73751"
+  "colour": "#A9C3D6"
  },
  {
   "id": "ilford",
@@ -262,38 +254,28 @@
    "national-rail"
   ],
   "area": "east",
-  "colour": "#006FAA"
+  "colour": "#BEB6D6"
  },
  {
-  "id": "liverpool-street",
-  "name": "Liverpool Street",
+  "id": "walthamstow-central",
+  "name": "Walthamstow Central",
   "routes": 21,
   "rail": [
-   "elizabeth-line",
-   "national-rail",
    "overground",
    "tube"
   ],
-  "area": "central",
-  "colour": "#816500"
+  "area": "north-east",
+  "colour": "#A8C6C0"
  },
  {
-  "id": "holloway-nags-head",
-  "name": "Holloway / Nags Head",
-  "routes": 21,
-  "rail": [],
-  "area": "north",
-  "colour": "#007CB7"
- },
- {
-  "id": "hammersmith",
-  "name": "Hammersmith",
+  "id": "piccadilly-circus",
+  "name": "Piccadilly Circus",
   "routes": 20,
   "rail": [
    "tube"
   ],
-  "area": "west",
-  "colour": "#833C88"
+  "area": "central",
+  "colour": "#BEB6D6"
  },
  {
   "id": "city-thameslink",
@@ -303,7 +285,20 @@
    "national-rail"
   ],
   "area": "central",
-  "colour": "#734700"
+  "colour": "#E3C3A0"
+ },
+ {
+  "id": "liverpool-street",
+  "name": "Liverpool Street",
+  "routes": 20,
+  "rail": [
+   "elizabeth-line",
+   "national-rail",
+   "overground",
+   "tube"
+  ],
+  "area": "central",
+  "colour": "#B5C8AE"
  },
  {
   "id": "new-cross-gate",
@@ -314,15 +309,7 @@
    "overground"
   ],
   "area": "east",
-  "colour": "#8459C3"
- },
- {
-  "id": "walthamstow-bus-station",
-  "name": "Walthamstow Bus Station",
-  "routes": 20,
-  "rail": [],
-  "area": "north-east",
-  "colour": "#542467"
+  "colour": "#C4C2BA"
  },
  {
   "id": "camden-town",
@@ -332,7 +319,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#256A63"
+  "colour": "#BEB6D6"
  },
  {
   "id": "st-pauls",
@@ -342,7 +329,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#A65F46"
+  "colour": "#C4C2BA"
  },
  {
   "id": "streatham",
@@ -352,7 +339,7 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#4669DC"
+  "colour": "#E3C3A0"
  },
  {
   "id": "westminster",
@@ -362,19 +349,17 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#3C52B6"
+  "colour": "#A8C6C0"
  },
  {
-  "id": "ealing-broadway",
-  "name": "Ealing Broadway",
+  "id": "hammersmith",
+  "name": "Hammersmith",
   "routes": 19,
   "rail": [
-   "elizabeth-line",
-   "national-rail",
    "tube"
   ],
   "area": "west",
-  "colour": "#1F533A"
+  "colour": "#E3C3A0"
  },
  {
   "id": "clapham-junction",
@@ -385,37 +370,7 @@
    "overground"
   ],
   "area": "south-west",
-  "colour": "#005C75"
- },
- {
-  "id": "angel",
-  "name": "Angel",
-  "routes": 19,
-  "rail": [
-   "tube"
-  ],
-  "area": "central",
-  "colour": "#492676"
- },
- {
-  "id": "golders-green",
-  "name": "Golders Green",
-  "routes": 18,
-  "rail": [
-   "tube"
-  ],
-  "area": "north-west",
-  "colour": "#707B43"
- },
- {
-  "id": "edgware",
-  "name": "Edgware",
-  "routes": 18,
-  "rail": [
-   "tube"
-  ],
-  "area": "north-west",
-  "colour": "#176400"
+  "colour": "#BEB6D6"
  },
  {
   "id": "streatham-hill",
@@ -425,7 +380,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#742E28"
+  "colour": "#A8C6C0"
  },
  {
   "id": "baker-street",
@@ -435,7 +390,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#8D4446"
+  "colour": "#E3C3A0"
  },
  {
   "id": "bromley-south",
@@ -445,7 +400,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#602A25"
+  "colour": "#BEB6D6"
  },
  {
   "id": "catford",
@@ -455,7 +410,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#9E511E"
+  "colour": "#A8C6C0"
  },
  {
   "id": "shepherds-bush",
@@ -467,7 +422,17 @@
    "tube"
   ],
   "area": "west",
-  "colour": "#757A37"
+  "colour": "#A9C3D6"
+ },
+ {
+  "id": "golders-green",
+  "name": "Golders Green",
+  "routes": 17,
+  "rail": [
+   "tube"
+  ],
+  "area": "north-west",
+  "colour": "#C4C2BA"
  },
  {
   "id": "finsbury-park",
@@ -478,7 +443,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#003F9D"
+  "colour": "#C4C2BA"
  },
  {
   "id": "hackney-central",
@@ -488,7 +453,17 @@
    "overground"
   ],
   "area": "north-east",
-  "colour": "#7E3261"
+  "colour": "#E3C3A0"
+ },
+ {
+  "id": "edgware",
+  "name": "Edgware",
+  "routes": 17,
+  "rail": [
+   "tube"
+  ],
+  "area": "north-west",
+  "colour": "#E3C3A0"
  },
  {
   "id": "turnpike-lane",
@@ -498,7 +473,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#4F66A3"
+  "colour": "#BEB6D6"
  },
  {
   "id": "london-bridge",
@@ -509,7 +484,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#24418D"
+  "colour": "#C4C2BA"
  },
  {
   "id": "shoreditch-high-street",
@@ -519,7 +494,7 @@
    "overground"
   ],
   "area": "central",
-  "colour": "#740033"
+  "colour": "#BEB6D6"
  },
  {
   "id": "putney-bridge",
@@ -529,7 +504,7 @@
    "tube"
   ],
   "area": "south-west",
-  "colour": "#3A74C5"
+  "colour": "#BEB6D6"
  },
  {
   "id": "aldgate-east",
@@ -539,7 +514,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#2474CF"
+  "colour": "#A9C3D6"
  },
  {
   "id": "richmond",
@@ -551,7 +526,7 @@
    "tube"
   ],
   "area": "west",
-  "colour": "#1D5A70"
+  "colour": "#A8C6C0"
  },
  {
   "id": "wood-green",
@@ -561,7 +536,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#AF5A21"
+  "colour": "#A8C6C0"
  },
  {
   "id": "tooting-broadway",
@@ -571,7 +546,7 @@
    "tube"
   ],
   "area": "south-west",
-  "colour": "#005066"
+  "colour": "#A8C6C0"
  },
  {
   "id": "archway",
@@ -581,7 +556,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#5C4215"
+  "colour": "#E3C3A0"
  },
  {
   "id": "warren-street",
@@ -591,7 +566,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#890120"
+  "colour": "#BEB6D6"
  },
  {
   "id": "orpington",
@@ -601,7 +576,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#3D556D"
+  "colour": "#E3C3A0"
  },
  {
   "id": "st-pancras-international",
@@ -611,7 +586,7 @@
    "national-rail"
   ],
   "area": "north",
-  "colour": "#800953"
+  "colour": "#C4C2BA"
  },
  {
   "id": "knightsbridge",
@@ -621,7 +596,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#395E21"
+  "colour": "#E3C3A0"
  },
  {
   "id": "vauxhall",
@@ -632,7 +607,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#BD4D00"
+  "colour": "#E3C3A0"
  },
  {
   "id": "edgware-road",
@@ -642,7 +617,19 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#797A00"
+  "colour": "#E3C3A0"
+ },
+ {
+  "id": "ealing-broadway",
+  "name": "Ealing Broadway",
+  "routes": 15,
+  "rail": [
+   "elizabeth-line",
+   "national-rail",
+   "tube"
+  ],
+  "area": "west",
+  "colour": "#C4C2BA"
  },
  {
   "id": "euston-square",
@@ -652,7 +639,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#4640A7"
+  "colour": "#E3C3A0"
  },
  {
   "id": "bank",
@@ -663,7 +650,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#733EA4"
+  "colour": "#BEB6D6"
  },
  {
   "id": "sutton",
@@ -673,7 +660,7 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#225F9F"
+  "colour": "#E3C3A0"
  },
  {
   "id": "morden",
@@ -683,7 +670,7 @@
    "tube"
   ],
   "area": "south-west",
-  "colour": "#233971"
+  "colour": "#C4C2BA"
  },
  {
   "id": "uxbridge",
@@ -693,7 +680,7 @@
    "tube"
   ],
   "area": "west",
-  "colour": "#177C52"
+  "colour": "#E3C3A0"
  },
  {
   "id": "mornington-crescent",
@@ -703,7 +690,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#96684F"
+  "colour": "#A8C6C0"
  },
  {
   "id": "sloane-square",
@@ -713,7 +700,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#79438F"
+  "colour": "#A9C3D6"
  },
  {
   "id": "canning-town",
@@ -724,7 +711,7 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#6F1A11"
+  "colour": "#A8C6C0"
  },
  {
   "id": "enfield-town",
@@ -734,7 +721,7 @@
    "overground"
   ],
   "area": "north",
-  "colour": "#606130"
+  "colour": "#E3C3A0"
  },
  {
   "id": "plumstead",
@@ -744,7 +731,7 @@
    "national-rail"
   ],
   "area": "east",
-  "colour": "#0066C8"
+  "colour": "#D9C9A8"
  },
  {
   "id": "purley",
@@ -754,7 +741,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#6C4B17"
+  "colour": "#E3C3A0"
  },
  {
   "id": "kennington",
@@ -764,7 +751,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#632A00"
+  "colour": "#A9C3D6"
  },
  {
   "id": "notting-hill-gate",
@@ -774,7 +761,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#3A248B"
+  "colour": "#BEB6D6"
  },
  {
   "id": "white-city",
@@ -784,7 +771,7 @@
    "tube"
   ],
   "area": "west",
-  "colour": "#971B19"
+  "colour": "#D9C9A8"
  },
  {
   "id": "dalston-junction",
@@ -794,7 +781,7 @@
    "overground"
   ],
   "area": "north-east",
-  "colour": "#547E74"
+  "colour": "#A8C6C0"
  },
  {
   "id": "wembley-central",
@@ -806,7 +793,7 @@
    "tube"
   ],
   "area": "west",
-  "colour": "#416758"
+  "colour": "#A9C3D6"
  },
  {
   "id": "gants-hill",
@@ -816,7 +803,7 @@
    "tube"
   ],
   "area": "north-east",
-  "colour": "#700048"
+  "colour": "#E3C3A0"
  },
  {
   "id": "old-street",
@@ -827,7 +814,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#A52836"
+  "colour": "#E3C3A0"
  },
  {
   "id": "clapham-common",
@@ -837,7 +824,7 @@
    "tube"
   ],
   "area": "south-west",
-  "colour": "#172A99"
+  "colour": "#C4C2BA"
  },
  {
   "id": "seven-sisters",
@@ -849,7 +836,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#4B4B00"
+  "colour": "#E3C3A0"
  },
  {
   "id": "stamford-hill",
@@ -860,17 +847,7 @@
    "overground"
   ],
   "area": "north-east",
-  "colour": "#631C50"
- },
- {
-  "id": "cricklewood",
-  "name": "Cricklewood",
-  "routes": 12,
-  "rail": [
-   "national-rail"
-  ],
-  "area": "north-west",
-  "colour": "#1F490C"
+  "colour": "#B5C8AE"
  },
  {
   "id": "barking",
@@ -882,7 +859,7 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#AC1E00"
+  "colour": "#C4C2BA"
  },
  {
   "id": "marylebone",
@@ -893,7 +870,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#6E62CD"
+  "colour": "#BEB6D6"
  },
  {
   "id": "tulse-hill",
@@ -903,7 +880,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#014069"
+  "colour": "#BEB6D6"
  },
  {
   "id": "high-street-kensington",
@@ -913,7 +890,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#465EC4"
+  "colour": "#B5C8AE"
  },
  {
   "id": "surrey-quays",
@@ -923,7 +900,17 @@
    "overground"
   ],
   "area": "east",
-  "colour": "#B75132"
+  "colour": "#E3C3A0"
+ },
+ {
+  "id": "green-park",
+  "name": "Green Park",
+  "routes": 11,
+  "rail": [
+   "tube"
+  ],
+  "area": "central",
+  "colour": "#D9C9A8"
  },
  {
   "id": "edmonton-green",
@@ -934,17 +921,7 @@
    "overground"
   ],
   "area": "north",
-  "colour": "#71462E"
- },
- {
-  "id": "high-barnet",
-  "name": "High Barnet",
-  "routes": 11,
-  "rail": [
-   "tube"
-  ],
-  "area": "north",
-  "colour": "#845000"
+  "colour": "#BEB6D6"
  },
  {
   "id": "north-greenwich",
@@ -955,27 +932,7 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#C04255"
- },
- {
-  "id": "south-harrow",
-  "name": "South Harrow",
-  "routes": 11,
-  "rail": [
-   "tube"
-  ],
-  "area": "west",
-  "colour": "#467C96"
- },
- {
-  "id": "green-park",
-  "name": "Green Park",
-  "routes": 11,
-  "rail": [
-   "tube"
-  ],
-  "area": "central",
-  "colour": "#0A819D"
+  "colour": "#B5C8AE"
  },
  {
   "id": "hayes-and-harlington",
@@ -986,7 +943,7 @@
    "national-rail"
   ],
   "area": "west",
-  "colour": "#5A7E6C"
+  "colour": "#A8C6C0"
  },
  {
   "id": "wandsworth-town",
@@ -996,7 +953,17 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#9E000B"
+  "colour": "#A9C3D6"
+ },
+ {
+  "id": "cricklewood",
+  "name": "Cricklewood",
+  "routes": 11,
+  "rail": [
+   "national-rail"
+  ],
+  "area": "north-west",
+  "colour": "#BEB6D6"
  },
  {
   "id": "kilburn-high-road",
@@ -1006,7 +973,7 @@
    "overground"
   ],
   "area": "north-west",
-  "colour": "#0C6F4D"
+  "colour": "#E3C3A0"
  },
  {
   "id": "kilburn-park",
@@ -1016,7 +983,7 @@
    "tube"
   ],
   "area": "north-west",
-  "colour": "#B33F99"
+  "colour": "#B5C8AE"
  },
  {
   "id": "mile-end",
@@ -1026,7 +993,7 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#8B0008"
+  "colour": "#C4C2BA"
  },
  {
   "id": "canada-water",
@@ -1037,7 +1004,17 @@
    "tube"
   ],
   "area": "east",
-  "colour": "#760023"
+  "colour": "#BEB6D6"
+ },
+ {
+  "id": "essex-road",
+  "name": "Essex Road",
+  "routes": 10,
+  "rail": [
+   "national-rail"
+  ],
+  "area": "north-east",
+  "colour": "#C4C2BA"
  },
  {
   "id": "beckton",
@@ -1047,7 +1024,7 @@
    "dlr"
   ],
   "area": "east",
-  "colour": "#7B2813"
+  "colour": "#BEB6D6"
  },
  {
   "id": "stoke-newington",
@@ -1058,7 +1035,17 @@
    "overground"
   ],
   "area": "north-east",
-  "colour": "#8A52CA"
+  "colour": "#BEB6D6"
+ },
+ {
+  "id": "high-barnet",
+  "name": "High Barnet",
+  "routes": 10,
+  "rail": [
+   "tube"
+  ],
+  "area": "north",
+  "colour": "#BEB6D6"
  },
  {
   "id": "bow-church",
@@ -1068,27 +1055,7 @@
    "dlr"
   ],
   "area": "east",
-  "colour": "#AF535D"
- },
- {
-  "id": "ravenscourt-park",
-  "name": "Ravenscourt Park",
-  "routes": 10,
-  "rail": [
-   "tube"
-  ],
-  "area": "west",
-  "colour": "#1D4252"
- },
- {
-  "id": "hendon-central",
-  "name": "Hendon Central",
-  "routes": 10,
-  "rail": [
-   "tube"
-  ],
-  "area": "north-west",
-  "colour": "#004931"
+  "colour": "#A9C3D6"
  },
  {
   "id": "swiss-cottage",
@@ -1098,7 +1065,17 @@
    "tube"
   ],
   "area": "north-west",
-  "colour": "#26471A"
+  "colour": "#A8C6C0"
+ },
+ {
+  "id": "south-harrow",
+  "name": "South Harrow",
+  "routes": 10,
+  "rail": [
+   "tube"
+  ],
+  "area": "west",
+  "colour": "#E3C3A0"
  },
  {
   "id": "wimbledon",
@@ -1110,7 +1087,7 @@
    "tube"
   ],
   "area": "south-west",
-  "colour": "#3C5DCF"
+  "colour": "#E3C3A0"
  },
  {
   "id": "borough",
@@ -1120,7 +1097,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#543772"
+  "colour": "#BEB6D6"
  },
  {
   "id": "mansion-house",
@@ -1130,7 +1107,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#6360A0"
+  "colour": "#A8C6C0"
  },
  {
   "id": "queens-road-peckham",
@@ -1141,7 +1118,7 @@
    "overground"
   ],
   "area": "south-east",
-  "colour": "#00697B"
+  "colour": "#E3C3A0"
  },
  {
   "id": "putney",
@@ -1151,7 +1128,7 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#003980"
+  "colour": "#B5C8AE"
  },
  {
   "id": "south-kensington",
@@ -1161,7 +1138,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#B2354A"
+  "colour": "#B5C8AE"
  },
  {
   "id": "manor-house",
@@ -1171,7 +1148,7 @@
    "tube"
   ],
   "area": "north",
-  "colour": "#AD2D7C"
+  "colour": "#A9C3D6"
  },
  {
   "id": "leytonstone",
@@ -1181,7 +1158,7 @@
    "tube"
   ],
   "area": "north-east",
-  "colour": "#B73D91"
+  "colour": "#C4C2BA"
  },
  {
   "id": "stockwell",
@@ -1191,7 +1168,7 @@
    "tube"
   ],
   "area": "south-east",
-  "colour": "#7C504C"
+  "colour": "#BEB6D6"
  },
  {
   "id": "abbey-wood",
@@ -1202,7 +1179,7 @@
    "national-rail"
   ],
   "area": "east",
-  "colour": "#9C0031"
+  "colour": "#BEB6D6"
  },
  {
   "id": "west-norwood",
@@ -1212,7 +1189,7 @@
    "national-rail"
   ],
   "area": "south-east",
-  "colour": "#936D24"
+  "colour": "#A8C6C0"
  },
  {
   "id": "homerton",
@@ -1222,7 +1199,7 @@
    "overground"
   ],
   "area": "north-east",
-  "colour": "#520B88"
+  "colour": "#BEB6D6"
  },
  {
   "id": "goodge-street",
@@ -1232,7 +1209,7 @@
    "tube"
   ],
   "area": "central",
-  "colour": "#6D3783"
+  "colour": "#E3C3A0"
  },
  {
   "id": "surbiton",
@@ -1242,6 +1219,6 @@
    "national-rail"
   ],
   "area": "south-west",
-  "colour": "#1F37A6"
+  "colour": "#D9C9A8"
  }
 ]
